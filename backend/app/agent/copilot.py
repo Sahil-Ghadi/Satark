@@ -129,12 +129,10 @@ Instructions:
 - Vernacular Voice Verdict Guidelines: Non-technical users and elderly family members fall for bank scams because they struggle with technical jargon like 'entropy', 'SSL cipher', or 'punycode'. Always provide clear, actionable verdicts in everyday language (e.g. 'Savdhaan! Yeh message nakli SBI KYC ka hai... Bank kabhi bhi SMS par PAN update karne ke liye nahi kehta').
 """
 
-# Ordered candidate models (current Gemini models)
+# Ordered candidate models (main model + fallback)
 CANDIDATE_GEMINI_MODELS = [
-    "gemini-helium",             # Fast, token-efficient default for agentic workflows
-    "gemini-4-neon",             # Frontier intelligence with fast end-to-end completion
-    "gemini-3.5-flash-lite",     # High-throughput, low-cost fallback
-    "gemini-3.1-flash-lite",     # Lightweight fallback
+    "gemini-3.5-flash-lite",     # Primary: fast, low-cost default
+    "gemini-3.5-flash",          # Fallback: higher-capacity model
 ]
 
 
@@ -212,10 +210,17 @@ async def _process_copilot_core(
         }
     }
 
-    # Iterate through user's active quota models with intelligent resilience
-    for model_name in CANDIDATE_GEMINI_MODELS:
+    # Iterate through configured primary and fallback Gemini models
+    candidates = list(
+        dict.fromkeys(
+            m.strip()
+            for m in (settings.GEMINI_MODEL, settings.GEMINI_FALLBACK_MODEL, *CANDIDATE_GEMINI_MODELS)
+            if m and m.strip()
+        )
+    )
+    for idx, model_name in enumerate(candidates):
         gemini_endpoint = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent"
-        timeout_sec = 2.5 if model_name in ("gemini-helium", "gemini-4-neon") else 8.0
+        timeout_sec = 6.0 if idx == 0 else 8.0
 
         try:
             async with httpx.AsyncClient(timeout=timeout_sec) as client:

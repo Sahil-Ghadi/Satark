@@ -7,7 +7,7 @@ from pathlib import Path
 from app.config import settings
 from app.services.url_normalize import registered_domain_of
 
-DB_PATH = Path(settings.BASE_DIR) / "data" / "satark.db"
+DB_PATH = Path(settings.DATA_DIR) / "satark.db"
 
 
 def connect():

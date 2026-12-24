@@ -20,6 +20,16 @@ class SatarkApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final baseScheme = ColorScheme.fromSeed(
+      seedColor: brand,
+      primary: brand,
+      onPrimary: Colors.white,
+      surface: surface,
+      onSurface: ink,
+      error: dangerFg,
+      outline: borderStrong,
+      outlineVariant: borderSubtle,
+    );
     return AppScope(
       controller: controller,
       child: AnimatedBuilder(
@@ -37,49 +47,127 @@ class SatarkApp extends StatelessWidget {
           theme: ThemeData(
             useMaterial3: true,
             scaffoldBackgroundColor: canvas,
-            colorScheme: ColorScheme.fromSeed(
-              seedColor: ink,
-              primary: ink,
-              surface: canvas,
+            colorScheme: baseScheme,
+            dividerTheme: const DividerThemeData(
+              color: borderSubtle,
+              thickness: 1,
+              space: 1,
             ),
             appBarTheme: const AppBarTheme(
-              backgroundColor: canvas,
+              backgroundColor: surface,
               foregroundColor: ink,
+              surfaceTintColor: Colors.transparent,
               centerTitle: false,
               elevation: 0,
+              scrolledUnderElevation: 0,
+              shape: Border(bottom: BorderSide(color: borderSubtle)),
+              titleTextStyle: TextStyle(
+                color: ink,
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -0.2,
+              ),
             ),
             filledButtonTheme: FilledButtonThemeData(
               style: FilledButton.styleFrom(
-                minimumSize: const Size(48, 54),
+                backgroundColor: brand,
+                foregroundColor: Colors.white,
+                disabledBackgroundColor: borderSubtle,
+                disabledForegroundColor: subtleText,
+                elevation: 0,
+                minimumSize: const Size(48, 48),
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 20,
-                  vertical: 14,
+                  horizontal: 18,
+                  vertical: 12,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                textStyle: const TextStyle(
+                  fontWeight: FontWeight.w600,
+                  fontSize: 14.5,
                 ),
               ),
             ),
             outlinedButtonTheme: OutlinedButtonThemeData(
               style: OutlinedButton.styleFrom(
-                minimumSize: const Size(48, 50),
+                foregroundColor: ink,
+                backgroundColor: surface,
+                side: const BorderSide(color: borderStrong),
+                minimumSize: const Size(48, 46),
                 padding: const EdgeInsets.symmetric(
                   horizontal: 16,
                   vertical: 12,
                 ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                textStyle: const TextStyle(
+                  fontWeight: FontWeight.w600,
+                  fontSize: 14,
+                ),
               ),
             ),
             textButtonTheme: TextButtonThemeData(
-              style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+              style: TextButton.styleFrom(
+                foregroundColor: brand,
+                minimumSize: const Size(44, 42),
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                textStyle: const TextStyle(
+                  fontWeight: FontWeight.w600,
+                  fontSize: 14,
+                ),
+              ),
             ),
             inputDecorationTheme: InputDecorationTheme(
               filled: true,
-              fillColor: Colors.white,
-              contentPadding: const EdgeInsets.all(16),
+              fillColor: surfaceSubtle,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 14,
+                vertical: 14,
+              ),
+              labelStyle: const TextStyle(color: muted, fontSize: 14),
+              floatingLabelStyle: const TextStyle(
+                color: brand,
+                fontWeight: FontWeight.w600,
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: const BorderSide(color: borderSubtle),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: const BorderSide(color: brand, width: 1.5),
+              ),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
+                borderSide: const BorderSide(color: borderSubtle),
               ),
             ),
-            navigationBarTheme: const NavigationBarThemeData(
-              backgroundColor: Colors.white,
-              indicatorColor: Color(0xFFE0E8D8),
+            navigationBarTheme: NavigationBarThemeData(
+              backgroundColor: surface,
+              surfaceTintColor: Colors.transparent,
+              elevation: 0,
+              height: 68,
+              indicatorColor: brandSoft,
+              iconTheme: WidgetStateProperty.resolveWith(
+                (states) => IconThemeData(
+                  color: states.contains(WidgetState.selected) ? brand : muted,
+                  size: 22,
+                ),
+              ),
+              labelTextStyle: WidgetStateProperty.resolveWith(
+                (states) => TextStyle(
+                  color: states.contains(WidgetState.selected) ? brand : muted,
+                  fontSize: 12,
+                  fontWeight: states.contains(WidgetState.selected)
+                      ? FontWeight.w700
+                      : FontWeight.w500,
+                ),
+              ),
             ),
           ),
           builder: (context, child) {

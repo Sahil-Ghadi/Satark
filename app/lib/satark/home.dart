@@ -92,39 +92,88 @@ class _SatarkShellState extends State<SatarkShell> {
     super.dispose();
   }
 
+  String _langCode(String lang) =>
+      {'hi': 'HI', 'mr': 'MR', 'en': 'EN'}[lang] ?? 'HI';
+
   @override
   Widget build(BuildContext context) {
     final c = AppScope.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Row(
+        titleSpacing: 20,
+        title: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.shield_outlined, color: ink),
-            SizedBox(width: 10),
-            Flexible(
+            Container(
+              width: 32,
+              height: 32,
+              decoration: BoxDecoration(
+                color: brand,
+                borderRadius: BorderRadius.circular(9),
+              ),
+              child: const Icon(
+                Icons.shield_outlined,
+                color: Colors.white,
+                size: 18,
+              ),
+            ),
+            const SizedBox(width: 10),
+            const Flexible(
               child: Text(
                 'Satark · सतर्क',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontWeight: FontWeight.w700),
+                style: TextStyle(
+                  fontWeight: FontWeight.w800,
+                  color: ink,
+                  fontSize: 17,
+                  letterSpacing: -0.3,
+                ),
               ),
             ),
           ],
         ),
         actions: [
-          PopupMenuButton<String>(
-            tooltip: c.t('language'),
-            icon: const Icon(Icons.translate),
-            onSelected: (v) {
-              c.language = v;
-              c.persist();
-            },
-            itemBuilder: (_) => const [
-              PopupMenuItem(value: 'hi', child: Text('हिन्दी')),
-              PopupMenuItem(value: 'mr', child: Text('मराठी')),
-              PopupMenuItem(value: 'en', child: Text('English')),
-            ],
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: PopupMenuButton<String>(
+              tooltip: c.t('language'),
+              onSelected: (v) {
+                c.language = v;
+                c.persist();
+              },
+              itemBuilder: (_) => const [
+                PopupMenuItem(value: 'hi', child: Text('हिन्दी (HI)')),
+                PopupMenuItem(value: 'mr', child: Text('मराठी (MR)')),
+                PopupMenuItem(value: 'en', child: Text('English (EN)')),
+              ],
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  color: surfaceSubtle,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: borderSubtle),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.translate, size: 16, color: muted),
+                    const SizedBox(width: 6),
+                    Text(
+                      _langCode(c.language),
+                      style: const TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                        color: ink,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ),
         ],
       ),
@@ -132,7 +181,11 @@ class _SatarkShellState extends State<SatarkShell> {
         children: [
           if (c.storageError)
             MaterialBanner(
-              content: Text(c.t('storage_error')),
+              backgroundColor: dangerBg,
+              content: Text(
+                c.t('storage_error'),
+                style: const TextStyle(color: dangerFg, fontSize: 13),
+              ),
               actions: [
                 TextButton(onPressed: c.persist, child: Text(c.t('refresh'))),
               ],
@@ -141,7 +194,11 @@ class _SatarkShellState extends State<SatarkShell> {
             child: IndexedStack(
               index: _index,
               children: [
-                CheckPage(input: _input, shared: _shared),
+                CheckPage(
+                  input: _input,
+                  shared: _shared,
+                  onOpenHistory: () => setState(() => _index = 1),
+                ),
                 const HistoryPage(),
                 const FamilyPage(),
                 const SettingsPage(),
@@ -150,30 +207,35 @@ class _SatarkShellState extends State<SatarkShell> {
           ),
         ],
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
-        onDestinationSelected: (v) => setState(() => _index = v),
-        destinations: [
-          NavigationDestination(
-            icon: const Icon(Icons.fact_check_outlined),
-            selectedIcon: const Icon(Icons.fact_check),
-            label: c.t('check'),
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.history),
-            label: c.t('history'),
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.people_outline),
-            selectedIcon: const Icon(Icons.people),
-            label: c.t('family'),
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.settings_outlined),
-            selectedIcon: const Icon(Icons.settings),
-            label: c.t('settings'),
-          ),
-        ],
+      bottomNavigationBar: DecoratedBox(
+        decoration: const BoxDecoration(
+          border: Border(top: BorderSide(color: borderSubtle)),
+        ),
+        child: NavigationBar(
+          selectedIndex: _index,
+          onDestinationSelected: (v) => setState(() => _index = v),
+          destinations: [
+            NavigationDestination(
+              icon: const Icon(Icons.fact_check_outlined),
+              selectedIcon: const Icon(Icons.fact_check),
+              label: c.t('check'),
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.history),
+              label: c.t('history'),
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.people_outline),
+              selectedIcon: const Icon(Icons.people),
+              label: c.t('family'),
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.settings_outlined),
+              selectedIcon: const Icon(Icons.settings),
+              label: c.t('settings'),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -182,13 +244,20 @@ class _SatarkShellState extends State<SatarkShell> {
 class CheckPage extends StatefulWidget {
   final TextEditingController input;
   final bool shared;
-  const CheckPage({super.key, required this.input, this.shared = false});
+  final VoidCallback? onOpenHistory;
+  const CheckPage({
+    super.key,
+    required this.input,
+    this.shared = false,
+    this.onOpenHistory,
+  });
   @override
   State<CheckPage> createState() => _CheckPageState();
 }
 
 class _CheckPageState extends State<CheckPage> {
   bool _busy = false, _failed = false;
+
   Future<void> _inspect([String? payload]) async {
     final c = AppScope.of(context);
     final text = (payload ?? widget.input.text).trim();
@@ -249,23 +318,62 @@ class _CheckPageState extends State<CheckPage> {
       final selected = await showModalBottomSheet<String>(
         context: context,
         isScrollControlled: true,
+        backgroundColor: surface,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        ),
         builder: (ctx) => SafeArea(
           child: SingleChildScrollView(
             child: Padding(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  Center(
+                    child: Container(
+                      width: 36,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: borderStrong,
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
                   Text(
                     c.t('demo'),
-                    style: Theme.of(context).textTheme.titleLarge,
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: ink,
+                    ),
                   ),
                   const SizedBox(height: 12),
                   for (final sample in samples)
-                    ListTile(
-                      title: Text(sample['label_${c.language}'].toString()),
-                      onTap: () =>
-                          Navigator.pop(ctx, sample['text'].toString()),
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Material(
+                        color: surfaceSubtle,
+                        borderRadius: BorderRadius.circular(12),
+                        clipBehavior: Clip.antiAlias,
+                        child: ListTile(
+                          title: Text(
+                            sample['label_${c.language}'].toString(),
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w600,
+                              color: ink,
+                              fontSize: 14,
+                            ),
+                          ),
+                          trailing: const Icon(
+                            Icons.arrow_forward_ios_rounded,
+                            size: 14,
+                            color: subtleText,
+                          ),
+                          onTap: () =>
+                              Navigator.pop(ctx, sample['text'].toString()),
+                        ),
+                      ),
                     ),
                 ],
               ),
@@ -279,70 +387,89 @@ class _CheckPageState extends State<CheckPage> {
 
   void _page(Widget page) =>
       Navigator.push(context, MaterialPageRoute<void>(builder: (_) => page));
+
   @override
   Widget build(BuildContext context) {
     final c = AppScope.of(context);
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 10, 20, 32),
+    final isOnline = c.connected == true;
+    final isOffline = c.connected == false;
+
+    final tools = <(String, IconData, VoidCallback)>[
+      (c.t('qr'), Icons.qr_code_scanner_rounded, _qr),
+      (
+        c.t('screenshot'),
+        Icons.image_search_rounded,
+        () => _page(const ScreenshotPage()),
+      ),
+      (c.t('voice'), Icons.mic_none_rounded, () => _page(const VoicePage())),
+      (c.t('sms'), Icons.sms_outlined, () => _page(const SmsPage())),
+      (
+        c.t('payment'),
+        Icons.payments_outlined,
+        () => _page(const PaymentPage()),
+      ),
+      (
+        c.t('copilot'),
+        Icons.chat_bubble_outline_rounded,
+        () => _page(const CopilotPage()),
+      ),
+    ];
+
+    return PageScroll(
       children: [
-        Text(
-          c.t('tagline'),
-          style: Theme.of(context).textTheme.headlineMedium
-              ?.copyWith(fontWeight: FontWeight.w700, height: 1.25),
-        ),
-        const SizedBox(height: 12),
-        Text(c.t('intro'), style: const TextStyle(color: muted, height: 1.5)),
-        const SizedBox(height: 20),
-        Semantics(
-          liveRegion: true,
-          child: Row(
-            children: [
-              Icon(
-                c.connected == true
-                    ? Icons.cloud_done_outlined
-                    : Icons.cloud_off_outlined,
-                color: muted,
-                size: 20,
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  c.t(
-                    c.connected == null
-                        ? 'checking_connection'
-                        : c.connected!
-                        ? 'connected'
-                        : 'disconnected',
-                  ),
-                  style: const TextStyle(color: muted),
+        PageHeader(
+          title: c.t('tagline'),
+          subtitle: c.t('intro'),
+          trailing: Semantics(
+            liveRegion: true,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(999),
+              onTap: c.refreshConnection,
+              child: StatusPill(
+                label: c.t(
+                  c.connected == null
+                      ? 'checking_connection'
+                      : isOnline
+                      ? 'connected'
+                      : 'disconnected',
                 ),
+                fg: isOnline
+                    ? safeFg
+                    : isOffline
+                    ? warnFg
+                    : muted,
+                bg: isOnline
+                    ? safeBg
+                    : isOffline
+                    ? warnBg
+                    : surfaceSubtle,
+                border: isOnline
+                    ? safeBorder
+                    : isOffline
+                    ? warnBorder
+                    : borderSubtle,
+                showDot: true,
               ),
-              IconButton(
-                onPressed: c.refreshConnection,
-                tooltip: c.t('refresh'),
-                icon: const Icon(Icons.refresh, size: 22),
-              ),
-            ],
+            ),
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 20),
         Panel(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (widget.shared)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: Text(
-                    c.t('review_shared'),
-                    style: const TextStyle(color: ink),
-                  ),
+              if (widget.shared) ...[
+                InfoBanner(
+                  icon: Icons.inbox_outlined,
+                  text: c.t('review_shared'),
                 ),
+                const SizedBox(height: 14),
+              ],
               TextField(
                 key: const Key('message_input'),
                 controller: widget.input,
                 minLines: 4,
-                maxLines: 9,
+                maxLines: 8,
                 maxLength: 4000,
                 maxLengthEnforcement: MaxLengthEnforcement.none,
                 decoration: InputDecoration(
@@ -350,25 +477,45 @@ class _CheckPageState extends State<CheckPage> {
                   alignLabelWithHint: true,
                 ),
               ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 4,
+                runSpacing: 4,
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  TextButton.icon(
-                    onPressed: () async {
-                      final data = await Clipboard.getData(
-                        Clipboard.kTextPlain,
-                      );
-                      if (data?.text != null) widget.input.text = data!.text!;
-                    },
-                    icon: const Icon(Icons.content_paste, size: 18),
-                    label: Text(c.t('paste')),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      TextButton.icon(
+                        onPressed: () async {
+                          final data = await Clipboard.getData(
+                            Clipboard.kTextPlain,
+                          );
+                          if (data?.text != null) {
+                            widget.input.text = data!.text!;
+                          }
+                        },
+                        icon: const Icon(Icons.content_paste_rounded, size: 17),
+                        label: Text(c.t('paste')),
+                      ),
+                      TextButton(
+                        onPressed: widget.input.clear,
+                        child: Text(
+                          c.t('clear'),
+                          style: const TextStyle(color: muted),
+                        ),
+                      ),
+                    ],
                   ),
-                  TextButton(
-                    onPressed: widget.input.clear,
-                    child: Text(c.t('clear')),
+                  TextButton.icon(
+                    onPressed: _busy ? null : _examples,
+                    icon: const Icon(Icons.auto_awesome_outlined, size: 17),
+                    label: Text(c.t('demo')),
                   ),
                 ],
               ),
+              const SizedBox(height: 10),
               FilledButton.icon(
                 key: const Key('check_button'),
                 onPressed: _busy ? null : () => _inspect(),
@@ -381,77 +528,220 @@ class _CheckPageState extends State<CheckPage> {
                           color: Colors.white,
                         ),
                       )
-                    : const Icon(Icons.search),
+                    : const Icon(Icons.search_rounded, size: 20),
                 label: Text(c.t(_busy ? 'checking' : 'inspect')),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Padding(
+                    padding: EdgeInsets.only(top: 2),
+                    child: Icon(
+                      Icons.lock_outline_rounded,
+                      size: 14,
+                      color: subtleText,
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      c.t('privacy'),
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: subtleText,
+                        height: 1.45,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
         ),
-        const SizedBox(height: 12),
-        Text(
-          c.t('privacy'),
-          style: const TextStyle(fontSize: 13, color: muted, height: 1.5),
-        ),
-        const SizedBox(height: 20),
-        Wrap(
-          spacing: 10,
-          runSpacing: 10,
-          children: [
-            _tool(c.t('qr'), Icons.qr_code_scanner, _qr),
-            _tool(
-              c.t('screenshot'),
-              Icons.image_search,
-              () => _page(const ScreenshotPage()),
-            ),
-            _tool(c.t('voice'), Icons.mic_none, () => _page(const VoicePage())),
-            _tool(c.t('sms'), Icons.sms_outlined, () => _page(const SmsPage())),
-            _tool(
-              c.t('payment'),
-              Icons.payments_outlined,
-              () => _page(const PaymentPage()),
-            ),
-            _tool(
-              c.t('copilot'),
-              Icons.chat_bubble_outline,
-              () => _page(const CopilotPage()),
-            ),
-          ],
-        ),
-        if (_failed || c.connected == false) ...[
-          const SizedBox(height: 20),
+        if (_failed || isOffline) ...[
+          const SizedBox(height: 16),
           const SafetyGuide(),
         ],
-        Row(
-          children: [
-            Expanded(child: Heading(c.t('recent'))),
-            TextButton(
-              onPressed: _busy ? null : _examples,
-              child: Text(c.t('demo')),
-            ),
-          ],
+        Heading(c.t('tools')),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final cols = constraints.maxWidth >= 520 ? 3 : 2;
+            final rows = <Widget>[];
+            for (var i = 0; i < tools.length; i += cols) {
+              final slice = tools.sublist(
+                i,
+                (i + cols) > tools.length ? tools.length : i + cols,
+              );
+              rows.add(
+                Padding(
+                  padding: EdgeInsets.only(bottom: i + cols < tools.length ? 12 : 0),
+                  child: IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (var j = 0; j < cols; j++) ...[
+                          if (j > 0) const SizedBox(width: 12),
+                          Expanded(
+                            child: j < slice.length
+                                ? _ToolCard(
+                                    label: slice[j].$1,
+                                    icon: slice[j].$2,
+                                    onTap: _busy ? null : slice[j].$3,
+                                  )
+                                : const SizedBox.shrink(),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            }
+            return Column(children: rows);
+          },
         ),
-        if (c.history.isEmpty) Panel(child: Text(c.t('empty'))),
-        for (final a in c.history.take(3))
-          AssessmentTile(
-            assessment: a,
-            onTap: () => _page(ReviewPage(assessment: a)),
+        Heading(
+          c.t('recent'),
+          trailing: c.history.length > 3 && widget.onOpenHistory != null
+              ? TextButton(
+                  onPressed: widget.onOpenHistory,
+                  child: Text(c.t('history')),
+                )
+              : null,
+        ),
+        if (c.history.isEmpty)
+          Panel(
+            color: surfaceSubtle,
+            borderColor: borderSubtle,
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.history_toggle_off_rounded,
+                  color: subtleText,
+                  size: 20,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    c.t('empty'),
+                    style: const TextStyle(color: muted, fontSize: 14),
+                  ),
+                ),
+              ],
+            ),
+          )
+        else
+          for (final a in c.history.take(3))
+            AssessmentTile(
+              assessment: a,
+              onTap: () => _page(ReviewPage(assessment: a)),
+            ),
+        const SizedBox(height: 16),
+        Material(
+          color: surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: const BorderSide(color: borderSubtle),
           ),
-        const SizedBox(height: 12),
-        OutlinedButton.icon(
-          onPressed: () => _page(const HelpPage()),
-          icon: const Icon(Icons.support_agent),
-          label: Text(c.t('help')),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () => _page(const HelpPage()),
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: dangerBg,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: dangerBorder),
+                    ),
+                    child: const Icon(
+                      Icons.support_agent_rounded,
+                      color: dangerFg,
+                      size: 20,
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Text(
+                      c.t('help'),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w700,
+                        color: ink,
+                        fontSize: 15,
+                      ),
+                    ),
+                  ),
+                  const Icon(
+                    Icons.chevron_right_rounded,
+                    color: subtleText,
+                    size: 20,
+                  ),
+                ],
+              ),
+            ),
+          ),
         ),
       ],
     );
   }
+}
 
-  Widget _tool(String text, IconData icon, VoidCallback onTap) =>
-      OutlinedButton.icon(
-        onPressed: _busy ? null : onTap,
-        icon: Icon(icon, size: 21),
-        label: Text(text),
-      );
+class _ToolCard extends StatelessWidget {
+  final String label;
+  final IconData icon;
+  final VoidCallback? onTap;
+  const _ToolCard({
+    required this.label,
+    required this.icon,
+    required this.onTap,
+  });
+  @override
+  Widget build(BuildContext context) => Material(
+    color: surface,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(14),
+      side: const BorderSide(color: borderSubtle),
+    ),
+    clipBehavior: Clip.antiAlias,
+    child: InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        child: Row(
+          children: [
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: brandSoft,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(icon, color: brand, size: 19),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                label,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w600,
+                  color: ink,
+                  fontSize: 13.5,
+                  height: 1.25,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 }
 
 class HistoryPage extends StatefulWidget {
@@ -461,10 +751,19 @@ class HistoryPage extends StatefulWidget {
 }
 
 class _HistoryPageState extends State<HistoryPage> {
+  final _search = TextEditingController();
   String _query = '';
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = AppScope.of(context);
+    final warnings = c.history.where((a) => a.risky).length;
     final filtered = c.history
         .where(
           (a) => '${a.preview} ${a.domains.join(' ')}'.toLowerCase().contains(
@@ -472,92 +771,147 @@ class _HistoryPageState extends State<HistoryPage> {
           ),
         )
         .toList();
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 36),
+    return PageScroll(
       children: [
-        Text(c.t('history'), style: Theme.of(context).textTheme.headlineMedium),
-        const SizedBox(height: 16),
-        Panel(
-          child: Wrap(
-            spacing: 24,
-            runSpacing: 16,
+        PageHeader(title: c.t('history')),
+        const SizedBox(height: 18),
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                '${c.history.length}\n${c.t('saved_checks')}',
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
+              Expanded(
+                child: _MetricCard(
+                  value: '${c.history.length}',
+                  label: c.t('saved_checks'),
+                  accent: brand,
                 ),
               ),
-              Text(
-                '${c.history.where((a) => a.risky).length}\n${c.t('warnings')}',
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
+              const SizedBox(width: 10),
+              Expanded(
+                child: _MetricCard(
+                  value: '$warnings',
+                  label: c.t('warnings'),
+                  accent: warnings > 0 ? warnFg : muted,
                 ),
               ),
-              Text(
-                '${c.blockedDomains.length}\n${c.t('blocked')}',
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
+              const SizedBox(width: 10),
+              Expanded(
+                child: _MetricCard(
+                  value: '${c.blockedDomains.length}',
+                  label: c.t('blocked'),
+                  accent: c.blockedDomains.isNotEmpty ? dangerFg : muted,
                 ),
               ),
             ],
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 18),
         TextField(
+          controller: _search,
           onChanged: (v) => setState(() => _query = v),
           decoration: InputDecoration(
             labelText: c.t('search'),
-            prefixIcon: const Icon(Icons.search),
+            prefixIcon: const Icon(Icons.search_rounded, size: 20),
+            suffixIcon: _query.isNotEmpty
+                ? IconButton(
+                    onPressed: () {
+                      _search.clear();
+                      setState(() => _query = '');
+                    },
+                    tooltip: c.t('clear'),
+                    icon: const Icon(Icons.close_rounded, size: 18),
+                  )
+                : null,
           ),
         ),
-        const SizedBox(height: 16),
-        if (filtered.isEmpty) Panel(child: Text(c.t('empty'))),
-        for (final a in filtered) ...[
-          Text(
-            '${a.created.toLocal().toString().substring(0, 16)} · ${c.t(a.source == 'voice'
-                ? 'voice'
-                : a.source == 'screenshot'
-                ? 'screenshot'
-                : 'check')}',
-            style: const TextStyle(fontSize: 12, color: muted),
-          ),
-          const SizedBox(height: 6),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: AssessmentTile(
-                  assessment: a,
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute<void>(
-                      builder: (_) => ReviewPage(assessment: a),
-                    ),
-                  ),
+        const SizedBox(height: 18),
+        if (filtered.isEmpty)
+          Panel(
+            color: surfaceSubtle,
+            borderColor: borderSubtle,
+            child: Column(
+              children: [
+                const Icon(
+                  Icons.inbox_outlined,
+                  size: 32,
+                  color: subtleText,
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  c.t('empty'),
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: muted, fontSize: 14),
+                ),
+              ],
+            ),
+          )
+        else
+          for (final a in filtered)
+            AssessmentTile(
+              assessment: a,
+              showMeta: true,
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute<void>(
+                  builder: (_) => ReviewPage(assessment: a),
                 ),
               ),
-              IconButton(
-                onPressed: () async {
-                  if (await confirm(
-                    context,
-                    title: c.t('delete'),
-                    message: a.preview,
-                    action: c.t('delete'),
-                  )) {
-                    await c.remove(a.id);
-                  }
-                },
-                tooltip: c.t('delete'),
-                icon: const Icon(Icons.delete_outline),
-              ),
-            ],
-          ),
-        ],
+              onDelete: () async {
+                if (await confirm(
+                  context,
+                  title: c.t('delete'),
+                  message: a.preview,
+                  action: c.t('delete'),
+                  destructive: true,
+                )) {
+                  await c.remove(a.id);
+                }
+              },
+            ),
       ],
     );
   }
+}
+
+class _MetricCard extends StatelessWidget {
+  final String value;
+  final String label;
+  final Color accent;
+  const _MetricCard({
+    required this.value,
+    required this.label,
+    required this.accent,
+  });
+  @override
+  Widget build(BuildContext context) => Panel(
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Text(
+          value,
+          style: TextStyle(
+            fontSize: 22,
+            fontWeight: FontWeight.w800,
+            color: accent,
+            fontFeatures: const [FontFeature.tabularFigures()],
+            height: 1.1,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          label,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w500,
+            color: muted,
+            height: 1.25,
+          ),
+        ),
+      ],
+    ),
+  );
 }

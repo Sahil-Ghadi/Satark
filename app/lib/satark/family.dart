@@ -94,56 +94,130 @@ class _FamilyPageState extends State<FamilyPage> with WidgetsBindingObserver {
     if (mounted) setState(() => _busy = false);
   }
 
+  StatusPill _statusPill(String status, String label) {
+    switch (status) {
+      case 'acknowledged':
+        return StatusPill(
+          label: label,
+          fg: safeFg,
+          bg: safeBg,
+          border: safeBorder,
+          showDot: true,
+        );
+      case 'viewed':
+        return StatusPill(
+          label: label,
+          fg: warnFg,
+          bg: warnBg,
+          border: warnBorder,
+          showDot: true,
+        );
+      case 'revoked':
+      case 'expired':
+        return StatusPill(
+          label: label,
+          fg: muted,
+          bg: surfaceSubtle,
+          border: borderSubtle,
+        );
+      default:
+        return StatusPill(
+          label: label,
+          fg: brand,
+          bg: brandSoft,
+          border: brandBorder,
+          showDot: true,
+        );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = AppScope.of(context);
-    final body = ListView(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 36),
+    final body = PageScroll(
       children: [
-        Text(c.t('family'), style: Theme.of(context).textTheme.headlineMedium),
-        const SizedBox(height: 10),
-        Text(c.t('family_intro')),
-        const SizedBox(height: 20),
-        TextField(
-          controller: _input,
-          autocorrect: false,
-          decoration: InputDecoration(labelText: c.t('family_code')),
+        PageHeader(title: c.t('family'), subtitle: c.t('family_intro')),
+        const SizedBox(height: 18),
+        Panel(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              TextField(
+                controller: _input,
+                autocorrect: false,
+                decoration: InputDecoration(
+                  labelText: c.t('family_code'),
+                  prefixIcon: const Icon(Icons.key_outlined, size: 19),
+                ),
+              ),
+              const SizedBox(height: 12),
+              FilledButton.icon(
+                onPressed: _busy ? null : _open,
+                icon: const Icon(Icons.mark_email_read_outlined, size: 19),
+                label: Text(c.t('open_request')),
+              ),
+              if (_busy) ...[
+                const SizedBox(height: 12),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(999),
+                  child: const LinearProgressIndicator(minHeight: 4),
+                ),
+              ],
+            ],
+          ),
         ),
-        const SizedBox(height: 12),
-        FilledButton.icon(
-          onPressed: _busy ? null : _open,
-          icon: const Icon(Icons.mark_email_read_outlined),
-          label: Text(c.t('open_request')),
-        ),
-        if (_busy) const LinearProgressIndicator(),
         if (_incoming != null) ...[
-          const SizedBox(height: 20),
+          const SizedBox(height: 18),
           Panel(
+            borderColor: brandBorder,
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  (_incoming!['verdict_${c.language}'] ??
-                          _incoming!['verdict_en'])
-                      .toString(),
-                  style: Theme.of(context).textTheme.titleLarge,
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        (_incoming!['verdict_${c.language}'] ??
+                                _incoming!['verdict_en'])
+                            .toString(),
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(fontWeight: FontWeight.w700, color: ink),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    _statusPill(
+                      (_incoming!['status'] ?? 'viewed').toString(),
+                      c.t((_incoming!['status'] ?? 'viewed').toString()),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 12),
                 Text(
                   (_incoming!['requested_action_${c.language}'] ??
                           _incoming!['requested_action_en'])
                       .toString(),
+                  style: const TextStyle(color: ink, fontSize: 14, height: 1.5),
                 ),
-                const SizedBox(height: 12),
-                Text(
-                  (_incoming!['one_next_step_${c.language}'] ??
-                          _incoming!['one_next_step_en'])
-                      .toString(),
+                const SizedBox(height: 10),
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: surfaceSubtle,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    (_incoming!['one_next_step_${c.language}'] ??
+                            _incoming!['one_next_step_en'])
+                        .toString(),
+                    style: const TextStyle(
+                      color: muted,
+                      fontSize: 13.5,
+                      height: 1.45,
+                    ),
+                  ),
                 ),
-                const SizedBox(height: 12),
-                Text(c.t((_incoming!['status'] ?? 'viewed').toString())),
                 if (_incoming!['status'] != 'acknowledged') ...[
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 14),
                   for (final action in [
                     'will_call',
                     'do_not_open',
@@ -161,40 +235,139 @@ class _FamilyPageState extends State<FamilyPage> with WidgetsBindingObserver {
             ),
           ),
         ],
-        Row(
-          children: [
-            Expanded(child: Heading(c.t('created_requests'))),
-            IconButton(
-              onPressed: _refresh,
-              tooltip: c.t('refresh'),
-              icon: const Icon(Icons.refresh),
-            ),
-          ],
+        Heading(
+          c.t('created_requests'),
+          trailing: IconButton(
+            onPressed: _refresh,
+            tooltip: c.t('refresh'),
+            icon: const Icon(Icons.refresh_rounded, size: 20, color: muted),
+          ),
         ),
-        if (c.familyRequests.isEmpty) Text(c.t('no_requests')),
-        for (final request in c.familyRequests)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: Panel(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    c.t((request['status'] ?? 'shared').toString()),
-                    style: const TextStyle(fontWeight: FontWeight.w700),
+        if (c.familyRequests.isEmpty)
+          Panel(
+            color: surfaceSubtle,
+            borderColor: borderSubtle,
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.people_outline_rounded,
+                  size: 20,
+                  color: subtleText,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    c.t('no_requests'),
+                    style: const TextStyle(color: muted, fontSize: 14),
                   ),
-                  if (request['ack_action'] != null)
-                    Text(c.t(request['ack_action'].toString())),
-                  const SizedBox(height: 8),
-                  SelectableText(request['share_id'].toString()),
-                  if (request['server'] != null &&
-                      request['server'] != c.server)
-                    Text('${c.t('server')}: ${request['server']}'),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      TextButton.icon(
+                ),
+              ],
+            ),
+          )
+        else
+          for (final request in c.familyRequests)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Panel(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        _statusPill(
+                          (request['status'] ?? 'shared').toString(),
+                          c.t((request['status'] ?? 'shared').toString()),
+                        ),
+                        if (request['ack_action'] != null) ...[
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              c.t(request['ack_action'].toString()),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              textAlign: TextAlign.end,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w600,
+                                color: safeFg,
+                                fontSize: 13,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 10,
+                      ),
+                      decoration: BoxDecoration(
+                        color: surfaceSubtle,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: SelectableText(
+                        request['share_id'].toString(),
+                        style: const TextStyle(
+                          fontFamily: 'monospace',
+                          fontSize: 13,
+                          color: ink,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    if (request['server'] != null &&
+                        request['server'] != c.server) ...[
+                      const SizedBox(height: 8),
+                      Text(
+                        '${c.t('server')}: ${request['server']}',
+                        style: const TextStyle(fontSize: 12, color: subtleText),
+                      ),
+                    ],
+                    const SizedBox(height: 12),
+                    if (!{'revoked', 'expired'}.contains(request['status']))
+                      IntrinsicHeight(
+                        child: SymmetricRow(
+                          left: OutlinedButton.icon(
+                            onPressed: () => guarded(context, () async {
+                              await SharePlus.instance.share(
+                                ShareParams(
+                                  text:
+                                      '${request['summary']}\n${request['share_path']}\n${c.t('family_intro')}',
+                                ),
+                              );
+                            }),
+                            icon: const Icon(Icons.ios_share_rounded, size: 17),
+                            label: Text(
+                              c.t('share'),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          right: OutlinedButton.icon(
+                            onPressed: () => guarded(context, () async {
+                              if (request['server'] != null &&
+                                  request['server'] != c.server) {
+                                throw const FormatException('server_invalid');
+                              }
+                              await c.revokeFamily(request);
+                            }),
+                            icon: const Icon(
+                              Icons.cancel_outlined,
+                              size: 17,
+                              color: dangerFg,
+                            ),
+                            label: Text(
+                              c.t('revoke'),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: dangerFg),
+                            ),
+                          ),
+                        ),
+                      )
+                    else
+                      OutlinedButton.icon(
                         onPressed: () => guarded(context, () async {
                           await SharePlus.instance.share(
                             ShareParams(
@@ -203,26 +376,13 @@ class _FamilyPageState extends State<FamilyPage> with WidgetsBindingObserver {
                             ),
                           );
                         }),
-                        icon: const Icon(Icons.ios_share),
+                        icon: const Icon(Icons.ios_share_rounded, size: 17),
                         label: Text(c.t('share')),
                       ),
-                      if (!{'revoked', 'expired'}.contains(request['status']))
-                        TextButton(
-                          onPressed: () => guarded(context, () async {
-                            if (request['server'] != null &&
-                                request['server'] != c.server) {
-                              throw const FormatException('server_invalid');
-                            }
-                            await c.revokeFamily(request);
-                          }),
-                          child: Text(c.t('revoke')),
-                        ),
-                    ],
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-          ),
       ],
     );
     return widget.standalone

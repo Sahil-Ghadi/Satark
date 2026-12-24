@@ -6,6 +6,7 @@ _backend_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if _backend_dir not in sys.path:
     sys.path.insert(0, _backend_dir)
 
+import hmac
 import logging
 import time
 from collections import defaultdict, deque
@@ -41,6 +42,7 @@ def reset_rate_limiter() -> None:
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     logger.info("Initializing %s v%s...", settings.APP_NAME, settings.APP_VERSION)
+    settings.DATA_DIR.mkdir(parents=True, exist_ok=True)
     settings.ML_ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
     load_models()
     yield
@@ -69,6 +71,26 @@ async def security_and_rate_limit_middleware(request: Request, call_next):
             or path.startswith("/static/")
         )
     )
+    is_public_probe = (
+        request.method == "OPTIONS"
+        or (
+            request.method == "GET"
+            and path in ("/", "/health", "/v1/health", "/docs", "/openapi.json")
+        )
+    )
+
+    configured_key = settings.SERVICE_KEY.strip()
+    if configured_key and not is_public_probe:
+        provided = request.headers.get("x-service-key", "").strip()
+        if not provided:
+            auth_header = request.headers.get("authorization", "").strip()
+            if auth_header.lower().startswith("bearer "):
+                provided = auth_header[7:].strip()
+        if not provided or not hmac.compare_digest(provided, configured_key):
+            return JSONResponse(
+                status_code=401,
+                content={"detail": "Invalid or missing service key."},
+            )
     if (
         settings.RATE_LIMIT_ENABLED
         and settings.RATE_LIMIT_PER_MINUTE > 0
@@ -103,7 +125,7 @@ app.add_middleware(
     allow_origins=settings.CORS_ORIGINS,
     allow_credentials=False,
     allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
-    allow_headers=["Content-Type", "Accept", "Authorization"],
+    allow_headers=["Content-Type", "Accept", "Authorization", "X-Service-Key", "X-Satark-Revoke-Token"],
 )
 
 # Root level health check for cloud probes & phone connectivity test

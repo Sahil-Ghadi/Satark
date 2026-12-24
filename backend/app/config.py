@@ -1,4 +1,7 @@
+import json
 from pathlib import Path
+from typing import Any
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -15,6 +18,7 @@ class Settings(BaseSettings):
     API_V1_STR: str = "/v1"
 
     # Security & Rate Limiting
+    SERVICE_KEY: str = ""
     RATE_LIMIT_PER_MINUTE: int = 60
     RATE_LIMIT_ENABLED: bool = True
     MAX_MESSAGE_CHARS: int = 4000
@@ -42,21 +46,28 @@ class Settings(BaseSettings):
 
     # External APIs
     GEMINI_API_KEY: str = ""
-    GEMINI_MODEL: str = "gemini-helium"
+    GEMINI_MODEL: str = "gemini-3.5-flash-lite"
+    GEMINI_FALLBACK_MODEL: str = "gemini-3.5-flash"
     SAFE_BROWSING_API_KEY: str = ""
-    FIREBASE_PROJECT_ID: str = "phishguard-poc"
-    FIREBASE_CREDENTIALS_JSON: str = ""
-    FIREBASE_CREDENTIALS_PATH: str = ""
-
-    # Cloudinary
-    CLOUDINARY_CLOUD_NAME: str = ""
-    CLOUDINARY_API_KEY: str = ""
-    CLOUDINARY_API_SECRET: str = ""
 
     # Paths
     BASE_DIR: Path = Path(__file__).resolve().parent.parent
+    DATA_DIR: Path = Path(__file__).resolve().parent.parent / "data"
     ML_ARTIFACTS_DIR: Path = Path(__file__).resolve().parent / "ml" / "artifacts"
     METRICS_FILE: Path = Path(__file__).resolve().parent / "ml" / "metrics.json"
+
+    @field_validator("CORS_ORIGINS", mode="before")
+    @classmethod
+    def _parse_cors_origins(cls, value: Any) -> list[str]:
+        if isinstance(value, str):
+            raw = value.strip()
+            if not raw:
+                return []
+            if raw.startswith("["):
+                parsed = json.loads(raw)
+                return [str(item).strip() for item in parsed if str(item).strip()]
+            return [item.strip() for item in raw.split(",") if item.strip()]
+        return value
 
     model_config = SettingsConfigDict(
         env_file=Path(__file__).resolve().parent.parent.parent / ".env",

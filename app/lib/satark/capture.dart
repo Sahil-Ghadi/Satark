@@ -107,61 +107,110 @@ class _QrPageState extends State<QrPage> with WidgetsBindingObserver {
     final c = AppScope.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(c.t('qr'))),
-      body: ListView(
-        padding: const EdgeInsets.all(20),
+      body: PageScroll(
         children: [
           if (_allowed)
-            ClipRRect(
-              borderRadius: BorderRadius.circular(24),
-              child: SizedBox(
-                height: 300,
-                child: MobileScanner(
-                  controller: _scanner,
-                  onDetect: (capture) {
-                    for (final barcode in capture.barcodes) {
-                      final value = barcode.rawValue;
-                      if (value != null && value.isNotEmpty) {
-                        _return(value);
-                        break;
-                      }
-                    }
-                  },
-                ),
+            Panel(
+              padding: EdgeInsets.zero,
+              child: Stack(
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(15),
+                    child: SizedBox(
+                      height: 300,
+                      width: double.infinity,
+                      child: MobileScanner(
+                        controller: _scanner,
+                        onDetect: (capture) {
+                          for (final barcode in capture.barcodes) {
+                            final value = barcode.rawValue;
+                            if (value != null && value.isNotEmpty) {
+                              _return(value);
+                              break;
+                            }
+                          }
+                        },
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    right: 12,
+                    bottom: 12,
+                    child: Material(
+                      color: ink.withValues(alpha: 0.78),
+                      borderRadius: BorderRadius.circular(12),
+                      child: IconButton(
+                        onPressed: () => _scanner.toggleTorch(),
+                        tooltip: c.t('flashlight'),
+                        icon: const Icon(
+                          Icons.flashlight_on_outlined,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             )
           else
             Panel(
               child: Column(
                 children: [
-                  const Icon(Icons.qr_code_scanner, size: 56, color: ink),
+                  Container(
+                    width: 56,
+                    height: 56,
+                    decoration: BoxDecoration(
+                      color: brandSoft,
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: const Icon(
+                      Icons.qr_code_scanner_rounded,
+                      size: 28,
+                      color: brand,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Text(
+                    c.t('camera_permission'),
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: muted,
+                      fontSize: 14,
+                      height: 1.5,
+                    ),
+                  ),
                   const SizedBox(height: 16),
-                  Text(c.t('camera_permission')),
-                  const SizedBox(height: 12),
-                  OutlinedButton(
+                  OutlinedButton.icon(
                     onPressed: () => _permission(true),
-                    child: Text(c.t('enable_camera')),
+                    icon: const Icon(Icons.camera_alt_outlined, size: 18),
+                    label: Text(c.t('enable_camera')),
                   ),
                 ],
               ),
             ),
-          if (_allowed)
-            IconButton(
-              onPressed: () => _scanner.toggleTorch(),
-              tooltip: c.t('qr'),
-              icon: const Icon(Icons.flashlight_on_outlined),
-            ),
           Heading(c.t('manual_qr')),
-          TextField(
-            controller: _input,
-            minLines: 2,
-            maxLines: 5,
-            autocorrect: false,
-            decoration: InputDecoration(labelText: c.t('manual_qr')),
-          ),
-          const SizedBox(height: 16),
-          FilledButton(
-            onPressed: () => _return(_input.text),
-            child: Text(c.t('inspect')),
+          Panel(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                TextField(
+                  controller: _input,
+                  minLines: 2,
+                  maxLines: 5,
+                  autocorrect: false,
+                  decoration: InputDecoration(
+                    labelText: c.t('manual_qr'),
+                    alignLabelWithHint: true,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                FilledButton.icon(
+                  onPressed: () => _return(_input.text),
+                  icon: const Icon(Icons.search_rounded, size: 20),
+                  label: Text(c.t('inspect')),
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -250,43 +299,62 @@ class _ScreenshotPageState extends State<ScreenshotPage> {
     final c = AppScope.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(c.t('screenshot'))),
-      body: ListView(
-        padding: const EdgeInsets.all(20),
+      body: PageScroll(
         children: [
-          Text(c.t('ocr_intro')),
-          const SizedBox(height: 16),
-          OutlinedButton.icon(
-            onPressed: _busy ? null : _pick,
-            icon: const Icon(Icons.photo_library_outlined),
-            label: Text(c.t('choose_image')),
-          ),
-          if (_busy) const LinearProgressIndicator(),
-          const SizedBox(height: 16),
-          TextField(
-            controller: _text,
-            minLines: 8,
-            maxLines: 16,
-            maxLength: 4000,
-            maxLengthEnforcement: MaxLengthEnforcement.none,
-            decoration: InputDecoration(labelText: c.t('input')),
+          InfoBanner(
+            icon: Icons.phonelink_lock_outlined,
+            text: c.t('ocr_intro'),
           ),
           const SizedBox(height: 16),
-          FilledButton(
-            onPressed: _busy
-                ? null
-                : () async {
-                    setState(() => _busy = true);
-                    await guarded(
-                      context,
-                      () => inspectAndOpen(
-                        context,
-                        _text.text,
-                        source: 'screenshot',
-                      ),
-                    );
-                    if (mounted) setState(() => _busy = false);
-                  },
-            child: Text(c.t('inspect')),
+          Panel(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                OutlinedButton.icon(
+                  onPressed: _busy ? null : _pick,
+                  icon: const Icon(Icons.photo_library_outlined, size: 19),
+                  label: Text(c.t('choose_image')),
+                ),
+                if (_busy) ...[
+                  const SizedBox(height: 12),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(999),
+                    child: const LinearProgressIndicator(minHeight: 4),
+                  ),
+                ],
+                const SizedBox(height: 16),
+                TextField(
+                  controller: _text,
+                  minLines: 7,
+                  maxLines: 14,
+                  maxLength: 4000,
+                  maxLengthEnforcement: MaxLengthEnforcement.none,
+                  decoration: InputDecoration(
+                    labelText: c.t('input'),
+                    alignLabelWithHint: true,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                FilledButton.icon(
+                  onPressed: _busy
+                      ? null
+                      : () async {
+                          setState(() => _busy = true);
+                          await guarded(
+                            context,
+                            () => inspectAndOpen(
+                              context,
+                              _text.text,
+                              source: 'screenshot',
+                            ),
+                          );
+                          if (mounted) setState(() => _busy = false);
+                        },
+                  icon: const Icon(Icons.search_rounded, size: 20),
+                  label: Text(c.t('inspect')),
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -470,37 +538,91 @@ class _VoicePageState extends State<VoicePage> {
     final c = AppScope.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(c.t('voice'))),
-      body: ListView(
-        padding: const EdgeInsets.all(20),
+      body: PageScroll(
         children: [
-          Text(c.t('voice_intro')),
-          const SizedBox(height: 16),
-          OutlinedButton.icon(
-            onPressed: _busy ? null : _listen,
-            icon: Icon(_listening ? Icons.stop : Icons.mic_none),
-            label: Text(c.t(_listening ? 'stop' : 'listen')),
-          ),
-          if (_listening)
-            Text(c.t('listening'), style: const TextStyle(color: ink)),
-          const SizedBox(height: 16),
-          TextField(
-            controller: _text,
-            minLines: 6,
-            maxLines: 14,
-            maxLength: 4000,
-            maxLengthEnforcement: MaxLengthEnforcement.none,
-            decoration: InputDecoration(labelText: c.t('transcript')),
+          InfoBanner(
+            icon: Icons.mic_none_rounded,
+            text: c.t('voice_intro'),
           ),
           const SizedBox(height: 16),
-          FilledButton(
-            onPressed: _busy ? null : _check,
-            child: Text(c.t(_busy ? 'checking' : 'inspect')),
-          ),
-          const SizedBox(height: 12),
-          OutlinedButton.icon(
-            onPressed: _busy ? null : _upload,
-            icon: const Icon(Icons.audio_file_outlined),
-            label: Text(c.t('upload_audio')),
+          Panel(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                IntrinsicHeight(
+                  child: SymmetricRow(
+                    left: OutlinedButton.icon(
+                      onPressed: _busy ? null : _listen,
+                      style: _listening
+                          ? OutlinedButton.styleFrom(
+                              backgroundColor: dangerBg,
+                              foregroundColor: dangerFg,
+                              side: const BorderSide(color: dangerBorder),
+                            )
+                          : null,
+                      icon: Icon(
+                        _listening ? Icons.stop_rounded : Icons.mic_none_rounded,
+                        size: 18,
+                      ),
+                      label: Text(
+                        c.t(_listening ? 'stop' : 'listen'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    right: OutlinedButton.icon(
+                      onPressed: _busy ? null : _upload,
+                      icon: const Icon(Icons.audio_file_outlined, size: 18),
+                      label: Text(
+                        c.t('upload_audio'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ),
+                ),
+                if (_listening) ...[
+                  const SizedBox(height: 12),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: StatusPill(
+                      label: c.t('listening'),
+                      fg: dangerFg,
+                      bg: dangerBg,
+                      border: dangerBorder,
+                      showDot: true,
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 16),
+                TextField(
+                  controller: _text,
+                  minLines: 6,
+                  maxLines: 12,
+                  maxLength: 4000,
+                  maxLengthEnforcement: MaxLengthEnforcement.none,
+                  decoration: InputDecoration(
+                    labelText: c.t('transcript'),
+                    alignLabelWithHint: true,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                FilledButton.icon(
+                  onPressed: _busy ? null : _check,
+                  icon: _busy
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : const Icon(Icons.search_rounded, size: 20),
+                  label: Text(c.t(_busy ? 'checking' : 'inspect')),
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -545,68 +667,119 @@ class _SmsPageState extends State<SmsPage> {
     final c = AppScope.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(c.t('sms'))),
-      body: ListView(
-        padding: const EdgeInsets.all(20),
+      body: PageScroll(
         children: [
-          Text(c.t('sms_intro')),
-          const SizedBox(height: 16),
-          OutlinedButton(
-            onPressed: _busy ? null : _load,
-            child: Text(c.t('sms_permission')),
+          InfoBanner(
+            icon: Icons.sms_outlined,
+            text: c.t('sms_intro'),
           ),
-          if (_busy) const LinearProgressIndicator(),
-          if (_messages.isEmpty)
-            Padding(
-              padding: const EdgeInsets.only(top: 24),
-              child: Text(c.t('sms_empty')),
+          const SizedBox(height: 16),
+          FilledButton.icon(
+            onPressed: _busy ? null : _load,
+            icon: const Icon(Icons.mark_chat_read_outlined, size: 19),
+            label: Text(c.t('sms_permission')),
+          ),
+          if (_busy) ...[
+            const SizedBox(height: 12),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(999),
+              child: const LinearProgressIndicator(minHeight: 4),
             ),
-          for (final message in _messages)
-            Padding(
-              padding: const EdgeInsets.only(top: 12),
-              child: Panel(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      (message['sender'] ?? '').toString(),
-                      style: const TextStyle(fontWeight: FontWeight.w700),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      (message['body'] ?? '').toString(),
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    TextButton(
-                      onPressed: _busy
-                          ? null
-                          : () async {
-                              if (!await confirm(
-                                context,
-                                title: c.t('inspect'),
-                                message:
-                                    '${c.t('sms_intro')}\n\n${redactLocal(message['body'].toString())}',
-                              )) {
-                                return;
-                              }
-                              if (!context.mounted) return;
-                              setState(() => _busy = true);
-                              await guarded(
-                                context,
-                                () => inspectAndOpen(
-                                  context,
-                                  message['body'].toString(),
-                                  source: 'sms',
-                                ),
-                              );
-                              if (mounted) setState(() => _busy = false);
-                            },
-                      child: Text(c.t('inspect')),
-                    ),
-                  ],
+          ],
+          const SizedBox(height: 18),
+          if (_messages.isEmpty)
+            Panel(
+              color: surfaceSubtle,
+              borderColor: borderSubtle,
+              child: Text(
+                c.t('sms_empty'),
+                style: const TextStyle(color: muted, fontSize: 14, height: 1.5),
+              ),
+            )
+          else
+            for (final message in _messages)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Panel(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Container(
+                            width: 32,
+                            height: 32,
+                            decoration: BoxDecoration(
+                              color: surfaceSubtle,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: const Icon(
+                              Icons.person_outline_rounded,
+                              size: 18,
+                              color: muted,
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              (message['sender'] ?? '').toString(),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                                color: ink,
+                                fontSize: 14.5,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        (message['body'] ?? '').toString(),
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: muted,
+                          fontSize: 13.5,
+                          height: 1.45,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: OutlinedButton.icon(
+                          onPressed: _busy
+                              ? null
+                              : () async {
+                                  if (!await confirm(
+                                    context,
+                                    title: c.t('inspect'),
+                                    message:
+                                        '${c.t('sms_intro')}\n\n${redactLocal(message['body'].toString())}',
+                                  )) {
+                                    return;
+                                  }
+                                  if (!context.mounted) return;
+                                  setState(() => _busy = true);
+                                  await guarded(
+                                    context,
+                                    () => inspectAndOpen(
+                                      context,
+                                      message['body'].toString(),
+                                      source: 'sms',
+                                    ),
+                                  );
+                                  if (mounted) setState(() => _busy = false);
+                                },
+                          icon: const Icon(Icons.search_rounded, size: 17),
+                          label: Text(c.t('inspect')),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
         ],
       ),
     );
@@ -661,34 +834,92 @@ class _CopilotPageState extends State<CopilotPage> {
     final c = AppScope.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(c.t('copilot'))),
-      body: ListView(
-        padding: const EdgeInsets.all(20),
+      body: PageScroll(
         children: [
-          Text(c.t('ask_intro')),
+          InfoBanner(
+            icon: Icons.chat_bubble_outline_rounded,
+            text: c.t('ask_intro'),
+          ),
           const SizedBox(height: 16),
-          TextField(
-            controller: _input,
-            minLines: 2,
-            maxLines: 6,
-            maxLength: 4000,
-            maxLengthEnforcement: MaxLengthEnforcement.none,
-            decoration: InputDecoration(labelText: c.t('question')),
-          ),
-          const SizedBox(height: 12),
-          FilledButton(
-            onPressed: _busy ? null : _ask,
-            child: Text(c.t(_busy ? 'checking' : 'ask')),
-          ),
-          const SizedBox(height: 12),
-          Text(c.t('ai_note'), style: const TextStyle(color: muted)),
-          for (final answer in _answers) ...[
-            const SizedBox(height: 20),
-            Text(
-              answer.$1,
-              style: const TextStyle(fontWeight: FontWeight.w700),
+          Panel(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                TextField(
+                  controller: _input,
+                  minLines: 3,
+                  maxLines: 6,
+                  maxLength: 4000,
+                  maxLengthEnforcement: MaxLengthEnforcement.none,
+                  decoration: InputDecoration(
+                    labelText: c.t('question'),
+                    alignLabelWithHint: true,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                FilledButton.icon(
+                  onPressed: _busy ? null : _ask,
+                  icon: _busy
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : const Icon(Icons.send_rounded, size: 18),
+                  label: Text(c.t(_busy ? 'checking' : 'ask')),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  c.t('ai_note'),
+                  style: const TextStyle(
+                    color: subtleText,
+                    fontSize: 12,
+                    height: 1.45,
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 10),
-            Panel(child: SelectableText(answer.$2)),
+          ),
+          for (final answer in _answers) ...[
+            const SizedBox(height: 18),
+            Panel(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 10,
+                    ),
+                    decoration: BoxDecoration(
+                      color: surfaceSubtle,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Text(
+                      answer.$1,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w700,
+                        color: ink,
+                        fontSize: 14,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  SelectableText(
+                    answer.$2,
+                    style: const TextStyle(
+                      color: ink,
+                      fontSize: 14.5,
+                      height: 1.55,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ],
         ],
       ),
@@ -801,22 +1032,35 @@ class _PaymentPageState extends State<PaymentPage> {
     final data = _details;
     return Scaffold(
       appBar: AppBar(title: Text(c.t('payment'))),
-      body: ListView(
-        padding: const EdgeInsets.all(20),
+      body: PageScroll(
         children: [
-          Text(c.t('payment_identity')),
-          const SizedBox(height: 16),
-          TextField(
-            controller: _input,
-            minLines: 2,
-            maxLines: 4,
-            autocorrect: false,
-            decoration: InputDecoration(labelText: c.t('payment_input')),
+          InfoBanner(
+            icon: Icons.verified_user_outlined,
+            text: c.t('payment_identity'),
           ),
-          const SizedBox(height: 12),
-          FilledButton(
-            onPressed: _busy ? null : _parse,
-            child: Text(c.t('inspect')),
+          const SizedBox(height: 16),
+          Panel(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                TextField(
+                  controller: _input,
+                  minLines: 2,
+                  maxLines: 4,
+                  autocorrect: false,
+                  decoration: InputDecoration(
+                    labelText: c.t('payment_input'),
+                    alignLabelWithHint: true,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                FilledButton.icon(
+                  onPressed: _busy ? null : _parse,
+                  icon: const Icon(Icons.search_rounded, size: 20),
+                  label: Text(c.t('inspect')),
+                ),
+              ],
+            ),
           ),
           if (data != null) ...[
             const SizedBox(height: 20),
@@ -824,88 +1068,161 @@ class _PaymentPageState extends State<PaymentPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(c.t('recipient'), style: const TextStyle(color: muted)),
-                  SelectableText(
-                    data.vpa,
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    c.t('display_name'),
-                    style: const TextStyle(color: muted),
-                  ),
-                  Text(data.name),
-                  const SizedBox(height: 16),
-                  Text(c.t('amount'), style: const TextStyle(color: muted)),
-                  Text(
-                    data.amount == null
-                        ? c.t('open_amount')
-                        : '₹${data.amount!.toStringAsFixed(2)}',
-                    style: Theme.of(context).textTheme.headlineSmall,
-                  ),
-                  if (data.receiveLure) ...[
-                    const SizedBox(height: 16),
-                    Text(
-                      c.t('payment_lure'),
+                  _detailRow(
+                    c.t('recipient'),
+                    SelectableText(
+                      data.vpa,
                       style: const TextStyle(
-                        color: Color(0xFF992F2B),
+                        fontSize: 16,
                         fontWeight: FontWeight.w700,
+                        color: ink,
                       ),
                     ),
-                  ],
-                  if (data.highValue) ...[
-                    const SizedBox(height: 16),
-                    Text(c.t('high_value')),
-                  ],
-                  const SizedBox(height: 16),
-                  Text(c.t('payment_identity')),
+                  ),
+                  const Divider(height: 24),
+                  _detailRow(
+                    c.t('display_name'),
+                    Text(
+                      data.name,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: ink,
+                      ),
+                    ),
+                  ),
+                  const Divider(height: 24),
+                  _detailRow(
+                    c.t('amount'),
+                    Text(
+                      data.amount == null
+                          ? c.t('open_amount')
+                          : '₹${data.amount!.toStringAsFixed(2)}',
+                      style: TextStyle(
+                        fontSize: data.amount == null ? 14.5 : 22,
+                        fontWeight: FontWeight.w800,
+                        color: data.amount == null ? muted : ink,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),
+            if (data.receiveLure) ...[
+              const SizedBox(height: 14),
+              InfoBanner(
+                icon: Icons.gpp_bad_outlined,
+                text: c.t('payment_lure'),
+                fg: dangerFg,
+                bg: dangerBg,
+                border: dangerBorder,
+              ),
+            ],
+            if (data.highValue) ...[
+              const SizedBox(height: 14),
+              InfoBanner(
+                icon: Icons.warning_amber_rounded,
+                text: c.t('high_value'),
+                fg: warnFg,
+                bg: warnBg,
+                border: warnBorder,
+              ),
+            ],
+            if (_risk != null) ...[
+              const SizedBox(height: 14),
+              Builder(
+                builder: (context) {
+                  final vt = verdictTheme(_risk!);
+                  return InfoBanner(
+                    icon: vt.icon,
+                    text: c.t(_risk == 'safe' ? 'no_red_flags' : _risk!),
+                    fg: vt.fg,
+                    bg: vt.bg,
+                    border: vt.border,
+                  );
+                },
+              ),
+            ],
+            if (_seconds > 0) ...[
+              const SizedBox(height: 14),
+              InfoBanner(
+                icon: Icons.hourglass_top_rounded,
+                text: '${c.t('payment_wait')} · $_seconds s',
+                fg: warnFg,
+                bg: warnBg,
+                border: warnBorder,
+              ),
+            ],
+            const SizedBox(height: 16),
             if (data.amount != null)
-              OutlinedButton(
-                onPressed: _busy ? null : _recentRisk,
-                child: Text(c.t('payment_check')),
-              ),
-            if (_risk != null)
-              Text(c.t(_risk == 'safe' ? 'no_red_flags' : _risk!)),
-            if (_seconds > 0)
-              Padding(
-                padding: const EdgeInsets.all(12),
-                child: Text('${c.t('payment_wait')} · $_seconds s'),
-              ),
-            const SizedBox(height: 12),
-            OutlinedButton.icon(
-              onPressed: _busy || _seconds > 0
-                  ? null
-                  : () => guarded(context, () async {
-                      // Reparse the exact current text immediately before leaving Satark.
-                      final current = PaymentDetails.parse(_input.text);
-                      if (_input.text.trim() != _parsedPayload ||
-                          current.vpa != data.vpa ||
-                          current.amount != data.amount) {
-                        throw const FormatException('payment_invalid');
-                      }
-                      if (!await confirm(
-                        context,
-                        title: c.t('payment_open'),
-                        message:
-                            '${c.t('payment_identity')}\n\n${data.vpa}\n${data.amount?.toStringAsFixed(2) ?? c.t('open_amount')}',
-                      )) {
-                        return;
-                      }
-                      if (!await openOutsideSatark(
-                        Uri.parse(_input.text.trim()),
-                      )) {
-                        throw const FormatException('request_failed');
-                      }
-                    }),
-              icon: const Icon(Icons.open_in_new),
-              label: Text(c.t('payment_open')),
-            ),
+              IntrinsicHeight(
+                child: SymmetricRow(
+                  left: OutlinedButton(
+                    onPressed: _busy ? null : _recentRisk,
+                    child: Text(
+                      c.t('payment_check'),
+                      maxLines: 2,
+                      textAlign: TextAlign.center,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  right: _openPaymentButton(c, data),
+                ),
+              )
+            else
+              _openPaymentButton(c, data),
           ],
         ],
       ),
     );
   }
+
+  Widget _detailRow(String label, Widget value) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+        label,
+        style: const TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+          color: subtleText,
+        ),
+      ),
+      const SizedBox(height: 4),
+      value,
+    ],
+  );
+
+  Widget _openPaymentButton(SatarkController c, PaymentDetails data) =>
+      FilledButton.icon(
+        onPressed: _busy || _seconds > 0
+            ? null
+            : () => guarded(context, () async {
+                // Reparse the exact current text immediately before leaving Satark.
+                final current = PaymentDetails.parse(_input.text);
+                if (_input.text.trim() != _parsedPayload ||
+                    current.vpa != data.vpa ||
+                    current.amount != data.amount) {
+                  throw const FormatException('payment_invalid');
+                }
+                if (!await confirm(
+                  context,
+                  title: c.t('payment_open'),
+                  message:
+                      '${c.t('payment_identity')}\n\n${data.vpa}\n${data.amount?.toStringAsFixed(2) ?? c.t('open_amount')}',
+                )) {
+                  return;
+                }
+                if (!await openOutsideSatark(Uri.parse(_input.text.trim()))) {
+                  throw const FormatException('request_failed');
+                }
+              }),
+        icon: const Icon(Icons.open_in_new_rounded, size: 18),
+        label: Text(
+          c.t('payment_open'),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+      );
 }

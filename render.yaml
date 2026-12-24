@@ -5,15 +5,34 @@ services:
     dockerfilePath: ./backend/Dockerfile
     dockerContext: ./backend
     plan: free
+    autoDeploy: true
     healthCheckPath: /health
     envVars:
       - key: ENVIRONMENT
         value: production
       - key: DEBUG
         value: "false"
+      - key: HOST
+        value: 0.0.0.0
+      - key: PORT
+        value: "10000"
+      - key: DATA_DIR
+        value: /app/data
+      - key: SERVICE_KEY
+        generateValue: true
       - key: RATE_LIMIT_PER_MINUTE
         value: "60"
+      - key: SSRF_PROTECTION_ENABLED
+        value: "true"
+      - key: ENABLE_EXTERNAL_DOMAIN_CHECKS
+        value: "true"
       - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: GEMINI_FALLBACK_MODEL
+        value: gemini-3.5-flash
+      - key: SAFE_BROWSING_API_KEY
         sync: false
       - key: CORS_ORIGINS
         value: '["https://satark-bharat.onrender.com"]'

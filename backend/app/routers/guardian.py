@@ -12,7 +12,7 @@ from app.services.redact import defang_urls, redact_pii
 
 router = APIRouter(prefix="/guardian", tags=["Guardian Family Handoff"])
 
-_DB_PATH = Path(settings.BASE_DIR) / "data" / "guardian_shares.db"
+_DB_PATH = Path(settings.DATA_DIR) / "guardian_shares.db"
 
 
 def _get_conn() -> sqlite3.Connection:
