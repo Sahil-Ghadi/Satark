@@ -572,7 +572,7 @@ async def analyze_hindi_first_message(
     domains_note_en = f"Link domain (non-clickable): {', '.join(defanged_domains)}" if defanged_domains else "No web link was found."
 
     family_summary_hi = (
-        f"PhishGuard परिवार सहायता सारांश\n"
+        f"सतर्क (Satark) परिवार सहायता सारांश\n"
         f"स्थिति: {verdict_hi}\n"
         f"संदेश क्या माँग रहा है: {requested_action_hi}\n"
         f"{domains_note_hi}\n"
@@ -580,7 +580,7 @@ async def analyze_hindi_first_message(
         f"(सुरक्षा के लिए मूल संदेश, OTP या क्लिक करने योग्य लिंक हटा दिए गए हैं।)"
     )
     family_summary_mr = (
-        f"PhishGuard कुटुंब मदत सारांश\n"
+        f"सतर्क (Satark) कुटुंब मदत सारांश\n"
         f"स्थिती: {verdict_mr}\n"
         f"संदेश काय मागत आहे: {requested_action_mr}\n"
         f"{domains_note_mr}\n"
@@ -588,7 +588,7 @@ async def analyze_hindi_first_message(
         f"(सुरक्षिततेसाठी मूळ संदेश, OTP आणि क्लिक करण्यायोग्य लिंक काढून टाकल्या आहेत.)"
     )
     family_summary_en = (
-        f"PhishGuard Family Help Summary\n"
+        f"Satark Family Help Summary\n"
         f"Status: {verdict_en}\n"
         f"Requested action: {requested_action_en}\n"
         f"{domains_note_en}\n"

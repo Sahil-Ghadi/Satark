@@ -1,7 +1,7 @@
-# PhishGuard भारत (Bharat) 🛡️
+# सतर्क — Satark 🛡️
 
-> **Hindi-First AI Scam & Link Safety Assistant for India's Next 100 Million Internet Users**  
-> **Core Flow:** Paste or share one suspicious SMS/WhatsApp message → read or hear the reason in simple Hindi with quoted evidence and explicit uncertainty → pause & verify independently or ask a trusted family member for help.
+> **Hindi, Marathi & English AI Scam & Link Safety Assistant for India's Next 100 Million Internet Users**  
+> **Core Flow:** Paste or share one suspicious SMS/WhatsApp message → read or hear the reason in simple Hindi or Marathi with quoted evidence and explicit uncertainty → pause & verify independently or ask a trusted family member for help.
 
 ---
 
@@ -11,7 +11,7 @@
 
 ---
 
-## ✨ What PhishGuard Bharat Does (Core End-to-End Flow)
+## ✨ What Satark (सतर्क) Does (Core End-to-End Flow)
 
 1. **Zero-Install Hindi-First Mobile Web App (`GET /` & `/app`)**
    - Lightweight HTML/CSS/JS (~20 KB, zero heavy frameworks or font downloads) designed for low-end Android phones and slow 2G/3G networks.

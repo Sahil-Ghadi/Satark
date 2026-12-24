@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: phishguard-bharat
+    name: satark-bharat
     runtime: docker
     dockerfilePath: ./backend/Dockerfile
     dockerContext: ./backend
@@ -16,4 +16,4 @@ services:
       - key: GEMINI_API_KEY
         sync: false
       - key: CORS_ORIGINS
-        value: '["https://phishguard-bharat.onrender.com"]'
+        value: '["https://satark-bharat.onrender.com"]'

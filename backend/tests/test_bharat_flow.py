@@ -152,7 +152,7 @@ def test_web_ui_routes_serve_html():
     r_app = client.get("/app")
     assert r_app.status_code == 200
     assert "text/html" in r_app.headers["content-type"]
-    assert "PhishGuard भारत" in r_app.text
+    assert "सतर्क (Satark)" in r_app.text
 
     r_root_browser = client.get("/", headers={"Accept": "text/html"})
     assert r_root_browser.status_code == 200
