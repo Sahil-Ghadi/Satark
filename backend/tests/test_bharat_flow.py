@@ -116,7 +116,7 @@ def test_cloud_evidence_is_validated_and_receives_redacted_text(
 ):
     monkeypatch.setattr(settings, "GEMINI_API_KEY", "test-key")
 
-    async def reply(self, url, *, params, json):
+    async def reply(self, url, *, headers, json):
         prompt = json["contents"][0]["parts"][0]["text"]
         assert "[OTP_MASKED]" in prompt
         assert "123456" not in prompt
@@ -232,28 +232,19 @@ def test_guardian_share_ack_and_revoke_lifecycle():
     assert st1["acknowledged_at"] is not None
 
     # Wrong revoke token rejected
-    bad_rev = client.delete(f"/v1/guardian/share/{share_id}", params={"revoke_token": "wrong"})
+    bad_rev = client.delete(f"/v1/guardian/share/{share_id}", headers={"X-Satark-Revoke-Token": "wrong"})
     assert bad_rev.status_code == 403
 
     # Valid revoke deletes access
-    good_rev = client.delete(f"/v1/guardian/share/{share_id}", params={"revoke_token": revoke_token})
+    good_rev = client.delete(f"/v1/guardian/share/{share_id}", headers={"X-Satark-Revoke-Token": revoke_token})
     assert good_rev.status_code == 200
     assert client.get(f"/v1/guardian/share/{share_id}").status_code == 404
 
 
-def test_web_ui_routes_serve_html():
-    r_app = client.get("/app")
-    assert r_app.status_code == 200
-    assert "text/html" in r_app.headers["content-type"]
-    assert "सतर्क (Satark)" in r_app.text
-
-    r_root_browser = client.get("/", headers={"Accept": "text/html"})
-    assert r_root_browser.status_code == 200
-    assert "text/html" in r_root_browser.headers["content-type"]
-
-    r_family = client.get("/family/demo123")
-    assert r_family.status_code == 200
-    assert "text/html" in r_family.headers["content-type"]
+def test_native_only_root_and_removed_web_routes():
+    assert client.get("/", headers={"Accept":"text/html"}).json()["platform"] == "native_mobile"
+    assert client.get("/app").status_code == 404
+    assert client.get("/family/demo123").status_code == 404
 
 
 def test_marathi_message_check_and_output():
@@ -272,27 +263,10 @@ def test_marathi_message_check_and_output():
     assert "electricity-bill-pay[.]buzz" in data["family_summary_mr"]
 
 
-def test_pwa_manifest_share_target_and_sw():
-    m = client.get("/manifest.json")
-    assert m.status_code == 200
-    manifest = m.json()
-    assert manifest["share_target"]["action"] == "/app"
-    assert manifest["share_target"]["method"] == "POST"
-    assert manifest["share_target"]["params"]["text"] == "text"
-    assert manifest["share_target"]["params"]["url"] == "url"
-
-    sw = client.get("/sw.js")
-    assert sw.status_code == 200
-    assert "javascript" in sw.headers["content-type"]
-
-    icon = client.get("/icon.svg")
-    assert icon.status_code == 200
-    assert "image/svg+xml" in icon.headers["content-type"]
+def test_pwa_assets_are_removed():
+    for path in ("/manifest.json","/sw.js","/icon.svg"):
+        assert client.get(path).status_code == 404
 
 
-def test_shared_message_is_prefilled_for_review():
-    response = client.post("/app", data={"title": "Notice", "text": "Use <example> & review."})
-    assert response.status_code == 200
-    assert response.headers["cache-control"] == "no-store"
-    assert "Notice Use &lt;example&gt; &amp; review.</textarea>" in response.text
-    assert "<!-- SHARED_MESSAGE -->" not in client.get("/app").text
+def test_removed_web_share_target():
+    assert client.post("/app",data={"text":"hello"}).status_code == 404

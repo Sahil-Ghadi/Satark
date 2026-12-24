@@ -3,13 +3,21 @@
 <plist version="1.0">
 <dict>
 	<key>NSCameraUsageDescription</key>
-	<string>PhishGuard uses the camera to scan QR codes and detect quishing (QR phishing) attacks before you visit any link.</string>
-	<key>CADisableMinimumFrameDurationOnPhone</key>
+	<string>Satark uses the camera to scan QR codes and detect quishing (QR phishing) attacks before you visit any link.</string>
+	<key>NSMicrophoneUsageDescription</key>
+    <string>Satark uses the microphone only when you choose to dictate a caller's words.</string>
+    <key>NSSpeechRecognitionUsageDescription</key>
+    <string>Satark converts your chosen speech into a transcript for you to review before checking.</string>
+    <key>NSPhotoLibraryUsageDescription</key>
+    <string>Choose a screenshot for on-device text extraction. The image is not uploaded.</string>
+    <key>CFBundleURLTypes</key>
+    <array><dict><key>CFBundleURLSchemes</key><array><string>satark</string></array></dict></array>
+    <key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Phishguard</string>
+	<string>Satark</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -17,7 +25,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>phishguard</string>
+	<string>satark</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>

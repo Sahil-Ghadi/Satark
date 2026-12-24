@@ -4,7 +4,7 @@ import sqlite3
 import time
 from pathlib import Path
 from typing import List, Optional
-from fastapi import APIRouter, HTTPException, Query, Request
+from fastapi import APIRouter, HTTPException, Header, Query, Request
 from pydantic import BaseModel, Field
 
 from app.config import settings
@@ -43,6 +43,9 @@ def _get_conn() -> sqlite3.Connection:
         )
         """
     )
+    columns = {row[1] for row in conn.execute("PRAGMA table_info(guardian_shares)")}
+    if "localized_json" not in columns:
+        conn.execute("ALTER TABLE guardian_shares ADD COLUMN localized_json TEXT NOT NULL DEFAULT '{}'")
     return conn
 
 
@@ -51,10 +54,13 @@ class GuardianShareCreateRequest(BaseModel):
     verdict_code: str = Field(..., max_length=32)
     verdict_hi: str = Field(..., max_length=160)
     verdict_en: str = Field(..., max_length=160)
+    verdict_mr: str = Field(default="", max_length=160)
     requested_action_hi: str = Field(..., max_length=300)
     requested_action_en: str = Field(..., max_length=300)
+    requested_action_mr: str = Field(default="", max_length=300)
     one_next_step_hi: str = Field(..., max_length=400)
     one_next_step_en: str = Field(..., max_length=400)
+    one_next_step_mr: str = Field(default="", max_length=400)
     defanged_domains: List[str] = Field(default_factory=list, max_length=5)
 
 
@@ -128,10 +134,14 @@ async def create_guardian_share(payload: GuardianShareCreateRequest):
             ),
         )
 
+        localized = {key: defang_urls(redact_pii(value)) for key, value in payload.model_dump().items()
+                     if key.endswith("_mr") and isinstance(value, str)}
+        conn.execute("UPDATE guardian_shares SET localized_json=? WHERE share_id=?", (json.dumps(localized), share_id))
+
     return GuardianShareCreateResponse(
         share_id=share_id,
         revoke_token=revoke_token,
-        share_path=f"/family/{share_id}",
+        share_path=f"satark://family/{share_id}",
         expires_at=expires_at,
         status="shared",
     )
@@ -160,6 +170,7 @@ async def get_guardian_share(share_id: str, mark_viewed: bool = Query(default=Tr
 
         status = "acknowledged" if row["acknowledged_at"] else ("viewed" if viewed_at else "shared")
         return {
+            **json.loads(row["localized_json"]),
             "share_id": row["share_id"],
             "requester_label": row["requester_label"],
             "verdict_code": row["verdict_code"],
@@ -239,7 +250,7 @@ async def get_guardian_share_status(share_id: str):
 
 
 @router.delete("/share/{share_id}")
-async def revoke_guardian_share(share_id: str, revoke_token: str = Query(...)):
+async def revoke_guardian_share(share_id: str, revoke_token: str = Header(..., alias="X-Satark-Revoke-Token")):
     """Revokes a shared family summary immediately using its revoke token."""
     with _get_conn() as conn:
         row = conn.execute(

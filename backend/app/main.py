@@ -10,11 +10,9 @@ import logging
 import time
 from collections import defaultdict, deque
 from contextlib import asynccontextmanager
-from html import escape
-from pathlib import Path
-from fastapi import FastAPI, Form, Request
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import HTMLResponse, JSONResponse, Response
+from fastapi.responses import JSONResponse
 
 from app.config import settings
 from app.routers import blocklist, check, copilot, deepscan, guard, guardian, health, link, metrics, qr, report, text, voice
@@ -25,7 +23,10 @@ logging.basicConfig(
     level=logging.INFO if not settings.DEBUG else logging.DEBUG,
     format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
 )
-logger = logging.getLogger("phishguard")
+logger = logging.getLogger("satark")
+# Provider keys and message bodies must never appear in transport logs.
+logging.getLogger("httpx").setLevel(logging.WARNING)
+logging.getLogger("httpcore").setLevel(logging.WARNING)
 
 # In-memory sliding-window rate limiter per client IP
 _RATE_BUCKETS: dict[str, deque[float]] = defaultdict(deque)
@@ -49,7 +50,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title=settings.APP_NAME,
     version=settings.APP_VERSION,
-    description="Backend API for PhishGuard - Hindi-First AI Scam & Link Safety Assistant",
+    description="Satark mobile safety API",
     lifespan=lifespan,
 )
 
@@ -64,7 +65,7 @@ async def security_and_rate_limit_middleware(request: Request, call_next):
 
     is_exempt_path = (
         request.method == "GET" and (
-            path in ("/", "/app", "/health", "/v1/health", "/docs", "/openapi.json", "/manifest.json", "/sw.js", "/icon.svg")
+            path in ("/", "/health", "/v1/health", "/docs", "/openapi.json", "/v1/capabilities")
             or path.startswith("/static/")
         )
     )
@@ -129,76 +130,18 @@ for _router in _API_ROUTERS:
     app.include_router(_router, prefix=settings.API_V1_STR)
     app.include_router(_router)
 
-_WEB_DIR = Path(__file__).resolve().parent / "web"
-
-
-def _render_message_page(shared_message: str = "") -> str:
-    page = (_WEB_DIR / "index.html").read_text(encoding="utf-8")
-    return page.replace("<!-- SHARED_MESSAGE -->", escape(shared_message), 1)
-
-
 @app.get("/")
-async def root(request: Request):
-    """Serves the lightweight Hindi-first Web App to browsers, and API metadata to JSON clients."""
-    accept = request.headers.get("accept", "")
-    if "text/html" in accept and (_WEB_DIR / "index.html").exists():
-        return HTMLResponse(_render_message_page())
-    return {
-        "app": settings.APP_NAME,
-        "version": settings.APP_VERSION,
-        "web_ui": "/app",
-        "docs": "/docs",
-        "health": "/health",
-    }
+async def root():
+    return {"app": settings.APP_NAME, "version": settings.APP_VERSION,
+            "platform": "native_mobile", "docs": "/docs", "health": "/health"}
 
 
-@app.get("/app", response_class=HTMLResponse)
-async def web_app_page():
-    """Direct URL for the lightweight Hindi-first PhishGuard web app."""
-    return HTMLResponse(_render_message_page())
-
-
-@app.post("/app", response_class=HTMLResponse)
-async def receive_shared_message(
-    title: str = Form(default="", max_length=512),
-    text: str = Form(default="", max_length=6000),
-    url: str = Form(default="", max_length=2048),
-):
-    """Present a shared message for review before the user chooses to scan it."""
-    parts = dict.fromkeys(part.strip() for part in (title, text, url) if part.strip())
-    return HTMLResponse(_render_message_page(" ".join(parts)), headers={"Cache-Control": "no-store"})
-
-
-@app.get("/family/{share_id}", response_class=HTMLResponse)
-async def family_help_page(share_id: str):
-    """Guardian acknowledgment page for family members."""
-    return HTMLResponse((_WEB_DIR / "family.html").read_text(encoding="utf-8"))
-
-
-@app.get("/manifest.json")
-async def pwa_manifest():
-    """Web App Manifest with Android Web Share Target support."""
-    return Response(
-        content=(_WEB_DIR / "manifest.json").read_text(encoding="utf-8"),
-        media_type="application/manifest+json",
-    )
-
-
-@app.get("/sw.js")
-async def pwa_service_worker():
-    """Lightweight offline shell Service Worker."""
-    return Response(
-        content=(_WEB_DIR / "sw.js").read_text(encoding="utf-8"),
-        media_type="application/javascript",
-        headers={"Service-Worker-Allowed": "/"},
-    )
-
-
-@app.get("/icon.svg")
-async def pwa_icon():
-    """Lightweight SVG app icon."""
-    return Response(
-        content=(_WEB_DIR / "icon.svg").read_text(encoding="utf-8"),
-        media_type="image/svg+xml",
-        headers={"Cache-Control": "public, max-age=86400"},
-    )
+@app.get("/v1/capabilities")
+async def capabilities():
+    from app.services.fusion import get_models_readiness
+    return {"models_ready": get_models_readiness()["ready"],
+            "cloud_configured": bool(settings.GEMINI_API_KEY),
+            "safe_browsing_configured": bool(settings.SAFE_BROWSING_API_KEY),
+            "cloud_availability": "verified_per_request",
+            "live_url_checks": "verified_per_request",
+            "version": settings.APP_VERSION}

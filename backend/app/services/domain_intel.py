@@ -9,6 +9,8 @@ import httpx
 import tldextract
 
 from app.config import settings
+from app.services.url_normalize import extract_domain_parts
+from starlette.concurrency import run_in_threadpool
 
 logger = logging.getLogger("phishguard.domain_intel")
 
@@ -39,7 +41,7 @@ def is_ssrf_risk(hostname: str) -> bool:
     except Exception as e:
         logger.debug("DNS resolution error for %s: %s", hostname, e)
         # If DNS fails or hostname is invalid, treat as potential risk
-        return False
+        return True
 
 
 def inspect_ssl(hostname: str, port: int = 443) -> Dict[str, Any]:
@@ -51,7 +53,7 @@ def inspect_ssl(hostname: str, port: int = 443) -> Dict[str, Any]:
         clean_host = clean_host.split(":")[0]
 
     if is_ssrf_risk(clean_host):
-        return {"valid": False, "reason": "SSRF restriction"}
+        return {"valid": None, "status": "could_not_verify", "reason": "Destination is unavailable or private"}
 
     context = ssl.create_default_context()
     context.check_hostname = True
@@ -69,20 +71,32 @@ def inspect_ssl(hostname: str, port: int = 443) -> Dict[str, Any]:
                 if not_after_str:
                     not_after = datetime.strptime(not_after_str, "%b %d %H:%M:%S %Y %Z").replace(tzinfo=timezone.utc)
                     if datetime.now(timezone.utc) > not_after:
-                        return {"valid": False, "reason": "Certificate expired"}
+                        return {"valid": False, "status": "flagged", "reason": "Certificate expired"}
 
                 issuer = dict(x[0] for x in cert.get("issuer", ()))
                 issuer_org = issuer.get("organizationName", "Unknown")
 
                 return {
                     "valid": True,
+                    "status": "completed",
                     "issuer": issuer_org,
                     "subject": dict(x[0] for x in cert.get("subject", ())),
                     "reason": "Certificate valid",
                 }
+    except ssl.SSLCertVerificationError as e:
+        # A missing local trust anchor is unavailable verification, not proof of fraud.
+        flagged = e.verify_code in (10, 62)
+        return {"valid": False if flagged else None, "status": "flagged" if flagged else "could_not_verify", "reason": "Certificate validation could not be completed"}
     except Exception as e:
         logger.debug("SSL check failed for %s: %s", clean_host, e)
-        return {"valid": False, "reason": str(e)}
+        return {"valid": None, "status": "could_not_verify", "reason": "Connection unavailable"}
+
+
+class TraceResult(tuple):
+    def __new__(cls, chain, final_url, checked=False):
+        obj = super().__new__(cls, (chain, final_url))
+        obj.checked = checked
+        return obj
 
 
 async def trace_redirects(start_url: str, max_hops: int = 8) -> Tuple[List[str], str]:
@@ -94,6 +108,7 @@ async def trace_redirects(start_url: str, max_hops: int = 8) -> Tuple[List[str],
     chain = [clean_url]
     current_url = clean_url
     visited = {clean_url}
+    checked = False
 
     async with httpx.AsyncClient(
         follow_redirects=False,
@@ -105,16 +120,18 @@ async def trace_redirects(start_url: str, max_hops: int = 8) -> Tuple[List[str],
     ) as client:
         for _ in range(max_hops):
             parsed = urlparse(current_url)
-            if parsed.scheme not in ("http", "https"):
+            if parsed.scheme not in ("http", "https") or parsed.username is not None:
                 break
-            if not parsed.hostname or is_ssrf_risk(parsed.hostname):
+            if not parsed.hostname or await run_in_threadpool(is_ssrf_risk, parsed.hostname):
                 break
 
             try:
                 # Try HEAD first; fallback to GET if blocked or method not allowed
                 resp = await client.head(current_url)
                 if resp.status_code in (400, 403, 405) or not resp.is_redirect:
-                    resp = await client.get(current_url, headers={"Range": "bytes=0-1024"})
+                    # Read only response headers; a malicious server may ignore Range.
+                    async with client.stream("GET", current_url, headers={"Range": "bytes=0-1024"}) as streamed:
+                        resp = streamed
 
                 if resp.is_redirect and "location" in resp.headers:
                     next_url = resp.headers["location"].strip()
@@ -129,17 +146,18 @@ async def trace_redirects(start_url: str, max_hops: int = 8) -> Tuple[List[str],
                     chain.append(next_url)
                     current_url = next_url
                 else:
+                    checked = resp.status_code < 400
                     break
             except Exception as e:
                 logger.debug("Redirect trace stopped on %s: %s", current_url, e)
                 break
 
-    return chain, current_url
+    return TraceResult(chain, current_url, checked)
 
 
 def get_domain_info(url: str) -> Dict[str, Any]:
     """Extracts registered domain metadata."""
-    extracted = tldextract.extract(url)
+    extracted = extract_domain_parts(url)
     registered_domain = f"{extracted.domain}.{extracted.suffix}" if extracted.suffix else extracted.domain
     return {
         "domain": registered_domain,

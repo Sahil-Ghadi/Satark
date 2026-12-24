@@ -19,7 +19,6 @@ def mock_network_lookups():
          patch("app.routers.link.inspect_ssl") as mock_ssl, \
          patch("app.routers.link.check_safe_browsing", new_callable=AsyncMock) as mock_sb, \
          patch("app.routers.link.explain_verdict", new_callable=AsyncMock) as mock_exp_link, \
-         patch("app.routers.text.explain_verdict", new_callable=AsyncMock) as mock_exp_text, \
          patch("app.routers.link.lookup_rdap_age_days", new_callable=AsyncMock) as mock_rdap:
         mock_trace.side_effect = lambda u, **kwargs: ([u], u)
         mock_ssl.return_value = {"valid": True, "reason": "Certificate valid"}
@@ -30,7 +29,6 @@ def mock_network_lookups():
             return generate_template_explanation(target, verdict, signals, brand_impersonated, lang)
             
         mock_exp_link.side_effect = fake_explain
-        mock_exp_text.side_effect = fake_explain
         yield
 
 KNOWN_PHISHING_URLS = [

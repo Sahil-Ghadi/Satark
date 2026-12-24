@@ -1,5 +1,5 @@
-name: phishguard
-description: "PhishGuard - Real-time AI Phishing Detection & Prevention"
+name: satark
+description: "Satark — Hindi, Marathi and English message, link and payment safety assistant"
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.0.0+1
+version: 2.0.0+2
 
 environment:
   sdk: ^3.14.0
@@ -33,21 +33,21 @@ dependencies:
   material_ui: ^1.14.0
 
   # Cupertino Icons
-  cupertino_icons: ^2.0.0
-
   # State Management & Networking
-  flutter_riverpod: ^3.5.0
   dio: ^5.11.1
 
   # System Utilities & Styling
   url_launcher: ^6.3.2
-  intl: ^0.20.3
-  google_fonts: ^9.0.0
   mobile_scanner: ^7.5.1
   permission_handler: ^13.1.1
   speech_to_text: ^7.5.0
   file_picker: ^13.6.3
   flutter_tts: ^4.2.5
+  flutter_secure_storage: ^11.2.0
+  image_picker: ^1.2.4
+  google_mlkit_text_recognition: ^1.0.3
+  share_plus: ^13.3.1
+  cupertino_ui: ^1.1.8
 
 
 dev_dependencies:

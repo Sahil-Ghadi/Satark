@@ -1,0 +1,2034 @@
+{
+  "versions": {
+    "fastapi": "0.168.4",
+    "scikit-learn": "1.10.0",
+    "xgboost": "3.5.0",
+    "numpy": "2.5.5"
+  },
+  "known_urls": {
+    "KNOWN_SAFE_URLS": [
+      {
+        "url": "https://www.onlinesbi.sbi",
+        "status": 200,
+        "verdict": "safe",
+        "risk_score": 0.0812,
+        "confidence": 0.9188,
+        "signals": [
+          {
+            "name": "clean_domain",
+            "weight": 0.0,
+            "detail": "Domain structure and lexical patterns match recognized legitimate entities."
+          }
+        ],
+        "simple_verdict": "No clear red flags found",
+        "simple_reason": "No obvious scam patterns were found. If unexpected, verify through the official app.",
+        "explanation": "No clear red flags were found in the analyzed text or link structure. External sender verification was not confirmed."
+      },
+      {
+        "url": "https://www.hdfcbank.com",
+        "status": 200,
+        "verdict": "safe",
+        "risk_score": 0.0812,
+        "confidence": 0.9188,
+        "signals": [
+          {
+            "name": "clean_domain",
+            "weight": 0.0,
+            "detail": "Domain structure and lexical patterns match recognized legitimate entities."
+          }
+        ],
+        "simple_verdict": "No clear red flags found",
+        "simple_reason": "No obvious scam patterns were found. If unexpected, verify through the official app.",
+        "explanation": "No clear red flags were found in the analyzed text or link structure. External sender verification was not confirmed."
+      },
+      {
+        "url": "https://www.icicibank.com",
+        "status": 200,
+        "verdict": "safe",
+        "risk_score": 0.0812,
+        "confidence": 0.9188,
+        "signals": [
+          {
+            "name": "clean_domain",
+            "weight": 0.0,
+            "detail": "Domain structure and lexical patterns match recognized legitimate entities."
+          }
+        ],
+        "simple_verdict": "No clear red flags found",
+        "simple_reason": "No obvious scam patterns were found. If unexpected, verify through the official app.",
+        "explanation": "No clear red flags were found in the analyzed text or link structure. External sender verification was not confirmed."
+      },
+      {
+        "url": "https://www.axisbank.com",
+        "status": 200,
+        "verdict": "safe",
+        "risk_score": 0.0812,
+        "confidence": 0.9188,
+        "signals": [
+          {
+            "name": "clean_domain",
+            "weight": 0.0,
+            "detail": "Domain structure and lexical patterns match recognized legitimate entities."
+          }
+        ],
+        "simple_verdict": "No clear red flags found",
+        "simple_reason": "No obvious scam patterns were found. If unexpected, verify through the official app.",
+        "explanation": "No clear red flags were found in the analyzed text or link structure. External sender verification was not confirmed."
+      },
+      {
+        "url": "https://www.kotak.com",
+        "status": 200,
+        "verdict": "safe",
+        "risk_score": 0.0812,
+        "confidence": 0.9188,
+        "signals": [
+          {
+            "name": "clean_domain",
+            "weight": 0.0,
+            "detail": "Domain structure and lexical patterns match recognized legitimate entities."
+          }
+        ],
+        "simple_verdict": "No clear red flags found",
+        "simple_reason": "No obvious scam patterns were found. If unexpected, verify through the official app.",
+        "explanation": "No clear red flags were found in the analyzed text or link structure. External sender verification was not confirmed."
+      },
+      {
+        "url": "https://www.pnbindia.in",
+        "status": 200,
+        "verdict": "safe",
+        "risk_score": 0.0812,
+        "confidence": 0.9188,
+        "signals": [
+          {
+            "name": "clean_domain",
+            "weight": 0.0,
+            "detail": "Domain structure and lexical patterns match recognized legitimate entities."
+          }
+        ],
+        "simple_verdict": "No clear red flags found",
+        "simple_reason": "No obvious scam patterns were found. If unexpected, verify through the official app.",
+        "explanation": "No clear red flags were found in the analyzed text or link structure. External sender verification was not confirmed."
+      },
+      {
+        "url": "https://www.rbi.org.in",
+        "status": 200,
+        "verdict": "safe",
+        "risk_score": 0.0812,
+        "confidence": 0.9188,
+        "signals": [
+          {
+            "name": "clean_domain",
+            "weight": 0.0,
+            "detail": "Domain structure and lexical patterns match recognized legitimate entities."
+          }
+        ],
+        "simple_verdict": "No clear red flags found",
+        "simple_reason": "No obvious scam patterns were found. If unexpected, verify through the official app.",
+        "explanation": "No clear red flags were found in the analyzed text or link structure. External sender verification was not confirmed."
+      },
+      {
+        "url": "https://uidai.gov.in",
+        "status": 200,
+        "verdict": "safe",
+        "risk_score": 0.0812,
+        "confidence": 0.9188,
+        "signals": [
+          {
+            "name": "clean_domain",
+            "weight": 0.0,
+            "detail": "Domain structure and lexical patterns match recognized legitimate entities."
+          }
+        ],
+        "simple_verdict": "No clear red flags found",
+        "simple_reason": "No obvious scam patterns were found. If unexpected, verify through the official app.",
+        "explanation": "No clear red flags were found in the analyzed text or link structure. External sender verification was not confirmed."
+      },
+      {
+        "url": "https://paytm.com",
+        "status": 200,
+        "verdict": "safe",
+        "risk_score": 0.0812,
+        "confidence": 0.9188,
+        "signals": [
+          {
+            "name": "clean_domain",
+            "weight": 0.0,
+            "detail": "Domain structure and lexical patterns match recognized legitimate entities."
+          }
+        ],
+        "simple_verdict": "No clear red flags found",
+        "simple_reason": "No obvious scam patterns were found. If unexpected, verify through the official app.",
+        "explanation": "No clear red flags were found in the analyzed text or link structure. External sender verification was not confirmed."
+      },
+      {
+        "url": "https://www.phonepe.com",
+        "status": 200,
+        "verdict": "safe",
+        "risk_score": 0.0812,
+        "confidence": 0.9188,
+        "signals": [
+          {
+            "name": "clean_domain",
+            "weight": 0.0,
+            "detail": "Domain structure and lexical patterns match recognized legitimate entities."
+          }
+        ],
+        "simple_verdict": "No clear red flags found",
+        "simple_reason": "No obvious scam patterns were found. If unexpected, verify through the official app.",
+        "explanation": "No clear red flags were found in the analyzed text or link structure. External sender verification was not confirmed."
+      },
+      {
+        "url": "https://pay.google.com",
+        "status": 200,
+        "verdict": "safe",
+        "risk_score": 0.0812,
+        "confidence": 0.9188,
+        "signals": [
+          {
+            "name": "clean_domain",
+            "weight": 0.0,
+            "detail": "Domain structure and lexical patterns match recognized legitimate entities."
+          }
+        ],
+        "simple_verdict": "No clear red flags found",
+        "simple_reason": "No obvious scam patterns were found. If unexpected, verify through the official app.",
+        "explanation": "No clear red flags were found in the analyzed text or link structure. External sender verification was not confirmed."
+      },
+      {
+        "url": "https://www.paypal.com",
+        "status": 200,
+        "verdict": "safe",
+        "risk_score": 0.0812,
+        "confidence": 0.9188,
+        "signals": [
+          {
+            "name": "clean_domain",
+            "weight": 0.0,
+            "detail": "Domain structure and lexical patterns match recognized legitimate entities."
+          }
+        ],
+        "simple_verdict": "No clear red flags found",
+        "simple_reason": "No obvious scam patterns were found. If unexpected, verify through the official app.",
+        "explanation": "No clear red flags were found in the analyzed text or link structure. External sender verification was not confirmed."
+      },
+      {
+        "url": "https://accounts.google.com",
+        "status": 200,
+        "verdict": "safe",
+        "risk_score": 0.0887,
+        "confidence": 0.9113,
+        "signals": [
+          {
+            "name": "phishing_keywords",
+            "weight": 0.1,
+            "detail": "URL contains 1 high-risk credential/verification keywords."
+          }
+        ],
+        "simple_verdict": "No clear red flags found",
+        "simple_reason": "No obvious scam patterns were found. If unexpected, verify through the official app.",
+        "explanation": "No clear red flags were found in the analyzed text or link structure. External sender verification was not confirmed."
+      },
+      {
+        "url": "https://appleid.apple.com",
+        "status": 200,
+        "verdict": "safe",
+        "risk_score": 0.0812,
+        "confidence": 0.9188,
+        "signals": [
+          {
+            "name": "clean_domain",
+            "weight": 0.0,
+            "detail": "Domain structure and lexical patterns match recognized legitimate entities."
+          }
+        ],
+        "simple_verdict": "No clear red flags found",
+        "simple_reason": "No obvious scam patterns were found. If unexpected, verify through the official app.",
+        "explanation": "No clear red flags were found in the analyzed text or link structure. External sender verification was not confirmed."
+      },
+      {
+        "url": "https://login.microsoftonline.com",
+        "status": 200,
+        "verdict": "safe",
+        "risk_score": 0.0887,
+        "confidence": 0.9113,
+        "signals": [
+          {
+            "name": "phishing_keywords",
+            "weight": 0.1,
+            "detail": "URL contains 1 high-risk credential/verification keywords."
+          }
+        ],
+        "simple_verdict": "No clear red flags found",
+        "simple_reason": "No obvious scam patterns were found. If unexpected, verify through the official app.",
+        "explanation": "No clear red flags were found in the analyzed text or link structure. External sender verification was not confirmed."
+      },
+      {
+        "url": "https://www.netflix.com",
+        "status": 200,
+        "verdict": "safe",
+        "risk_score": 0.0812,
+        "confidence": 0.9188,
+        "signals": [
+          {
+            "name": "clean_domain",
+            "weight": 0.0,
+            "detail": "Domain structure and lexical patterns match recognized legitimate entities."
+          }
+        ],
+        "simple_verdict": "No clear red flags found",
+        "simple_reason": "No obvious scam patterns were found. If unexpected, verify through the official app.",
+        "explanation": "No clear red flags were found in the analyzed text or link structure. External sender verification was not confirmed."
+      },
+      {
+        "url": "https://www.amazon.in",
+        "status": 200,
+        "verdict": "safe",
+        "risk_score": 0.0812,
+        "confidence": 0.9188,
+        "signals": [
+          {
+            "name": "clean_domain",
+            "weight": 0.0,
+            "detail": "Domain structure and lexical patterns match recognized legitimate entities."
+          }
+        ],
+        "simple_verdict": "No clear red flags found",
+        "simple_reason": "No obvious scam patterns were found. If unexpected, verify through the official app.",
+        "explanation": "No clear red flags were found in the analyzed text or link structure. External sender verification was not confirmed."
+      },
+      {
+        "url": "https://github.com",
+        "status": 200,
+        "verdict": "safe",
+        "risk_score": 0.0812,
+        "confidence": 0.9188,
+        "signals": [
+          {
+            "name": "clean_domain",
+            "weight": 0.0,
+            "detail": "Domain structure and lexical patterns match recognized legitimate entities."
+          }
+        ],
+        "simple_verdict": "No clear red flags found",
+        "simple_reason": "No obvious scam patterns were found. If unexpected, verify through the official app.",
+        "explanation": "No clear red flags were found in the analyzed text or link structure. External sender verification was not confirmed."
+      },
+      {
+        "url": "https://stackoverflow.com",
+        "status": 200,
+        "verdict": "safe",
+        "risk_score": 0.0812,
+        "confidence": 0.9188,
+        "signals": [
+          {
+            "name": "clean_domain",
+            "weight": 0.0,
+            "detail": "Domain structure and lexical patterns match recognized legitimate entities."
+          }
+        ],
+        "simple_verdict": "No clear red flags found",
+        "simple_reason": "No obvious scam patterns were found. If unexpected, verify through the official app.",
+        "explanation": "No clear red flags were found in the analyzed text or link structure. External sender verification was not confirmed."
+      },
+      {
+        "url": "https://flutter.dev",
+        "status": 200,
+        "verdict": "safe",
+        "risk_score": 0.0812,
+        "confidence": 0.9188,
+        "signals": [
+          {
+            "name": "clean_domain",
+            "weight": 0.0,
+            "detail": "Domain structure and lexical patterns match recognized legitimate entities."
+          }
+        ],
+        "simple_verdict": "No clear red flags found",
+        "simple_reason": "No obvious scam patterns were found. If unexpected, verify through the official app.",
+        "explanation": "No clear red flags were found in the analyzed text or link structure. External sender verification was not confirmed."
+      }
+    ],
+    "KNOWN_PHISHING_URLS": [
+      {
+        "url": "http://sbi-kyc-pan-update.com/login.php",
+        "status": 200,
+        "verdict": "dangerous",
+        "risk_score": 1.0,
+        "confidence": 0.99,
+        "signals": [
+          {
+            "name": "brand_impersonation",
+            "weight": 0.35,
+            "detail": "Deceptive domain mimics trusted brand: State Bank of India (SBI)"
+          },
+          {
+            "name": "phishing_keywords",
+            "weight": 0.25,
+            "detail": "URL contains 3 high-risk credential/verification keywords."
+          }
+        ],
+        "simple_verdict": "Do not open",
+        "simple_reason": "Stop. This is not State Bank of India. Do not open this link.",
+        "explanation": "Critical Risk: This link is a confirmed phishing threat pretending to be State Bank of India (SBI) (Official: sbi.co.in). Identified red flags: Deceptive domain mimics trusted brand: State Bank of India (SBI), URL contains 3 high-risk credential/verification keywords.."
+      },
+      {
+        "url": "http://onlinesbi-verification.xyz/auth",
+        "status": 200,
+        "verdict": "dangerous",
+        "risk_score": 1.0,
+        "confidence": 0.99,
+        "signals": [
+          {
+            "name": "brand_impersonation",
+            "weight": 0.35,
+            "detail": "Deceptive domain mimics trusted brand: State Bank of India (SBI)"
+          },
+          {
+            "name": "high_risk_tld",
+            "weight": 0.2,
+            "detail": "Domain uses an unusual or high-risk top-level domain (TLD)."
+          },
+          {
+            "name": "phishing_keywords",
+            "weight": 0.1,
+            "detail": "URL contains 1 high-risk credential/verification keywords."
+          }
+        ],
+        "simple_verdict": "Do not open",
+        "simple_reason": "Stop. This is not State Bank of India. Do not open this link.",
+        "explanation": "Critical Risk: This link is a confirmed phishing threat pretending to be State Bank of India (SBI) (Official: sbi.co.in). Identified red flags: Deceptive domain mimics trusted brand: State Bank of India (SBI), Domain uses an unusual or high-risk top-level domain (TLD).."
+      },
+      {
+        "url": "http://hdfc-bank-rewards-points.top/claim",
+        "status": 200,
+        "verdict": "dangerous",
+        "risk_score": 1.0,
+        "confidence": 0.99,
+        "signals": [
+          {
+            "name": "brand_impersonation",
+            "weight": 0.35,
+            "detail": "Deceptive domain mimics trusted brand: HDFC Bank"
+          },
+          {
+            "name": "high_risk_tld",
+            "weight": 0.2,
+            "detail": "Domain uses an unusual or high-risk top-level domain (TLD)."
+          },
+          {
+            "name": "phishing_keywords",
+            "weight": 0.2,
+            "detail": "URL contains 2 high-risk credential/verification keywords."
+          }
+        ],
+        "simple_verdict": "Do not open",
+        "simple_reason": "Stop. This is not HDFC Bank. Do not open this link.",
+        "explanation": "Critical Risk: This link is a confirmed phishing threat pretending to be HDFC Bank (Official: hdfcbank.com). Identified red flags: Deceptive domain mimics trusted brand: HDFC Bank, Domain uses an unusual or high-risk top-level domain (TLD).."
+      },
+      {
+        "url": "http://icici-account-deactivation-warning.buzz/verify",
+        "status": 200,
+        "verdict": "suspicious",
+        "risk_score": 0.72,
+        "confidence": 0.72,
+        "signals": [
+          {
+            "name": "high_risk_tld",
+            "weight": 0.2,
+            "detail": "Domain uses an unusual or high-risk top-level domain (TLD)."
+          },
+          {
+            "name": "phishing_keywords",
+            "weight": 0.2,
+            "detail": "URL contains 2 high-risk credential/verification keywords."
+          }
+        ],
+        "simple_verdict": "Be careful",
+        "simple_reason": "This link looks unusual. Ask family before opening it.",
+        "explanation": "Caution advised: This link exhibits suspicious anomalies (e.g. unverified registrar or high-risk domain patterns)."
+      },
+      {
+        "url": "http://axis-netbanking-alert.club/signin",
+        "status": 200,
+        "verdict": "suspicious",
+        "risk_score": 0.74,
+        "confidence": 0.74,
+        "signals": [
+          {
+            "name": "high_risk_tld",
+            "weight": 0.2,
+            "detail": "Domain uses an unusual or high-risk top-level domain (TLD)."
+          },
+          {
+            "name": "phishing_keywords",
+            "weight": 0.25,
+            "detail": "URL contains 3 high-risk credential/verification keywords."
+          }
+        ],
+        "simple_verdict": "Be careful",
+        "simple_reason": "This link looks unusual. Ask family before opening it.",
+        "explanation": "Caution advised: This link exhibits suspicious anomalies (e.g. unverified registrar or high-risk domain patterns)."
+      },
+      {
+        "url": "http://paypa1-security-verification.com/webscr",
+        "status": 200,
+        "verdict": "dangerous",
+        "risk_score": 0.9,
+        "confidence": 0.9,
+        "signals": [
+          {
+            "name": "brand_impersonation",
+            "weight": 0.35,
+            "detail": "Deceptive domain mimics trusted brand: PayPal"
+          }
+        ],
+        "simple_verdict": "Do not open",
+        "simple_reason": "Stop. This is not PayPal. Do not open this link.",
+        "explanation": "Critical Risk: This link is a confirmed phishing threat pretending to be PayPal (Official: paypal.com). Identified red flags: Deceptive domain mimics trusted brand: PayPal."
+      },
+      {
+        "url": "http://paytm-kyc-fastag-urgent.buzz/wallet",
+        "status": 200,
+        "verdict": "dangerous",
+        "risk_score": 1.0,
+        "confidence": 0.99,
+        "signals": [
+          {
+            "name": "brand_impersonation",
+            "weight": 0.35,
+            "detail": "Deceptive domain mimics trusted brand: Paytm"
+          },
+          {
+            "name": "high_risk_tld",
+            "weight": 0.2,
+            "detail": "Domain uses an unusual or high-risk top-level domain (TLD)."
+          },
+          {
+            "name": "phishing_keywords",
+            "weight": 0.2,
+            "detail": "URL contains 2 high-risk credential/verification keywords."
+          }
+        ],
+        "simple_verdict": "Do not open",
+        "simple_reason": "Stop. This is not Paytm. Do not open this link.",
+        "explanation": "Critical Risk: This link is a confirmed phishing threat pretending to be Paytm (Official: paytm.com). Identified red flags: Deceptive domain mimics trusted brand: Paytm, Domain uses an unusual or high-risk top-level domain (TLD).."
+      },
+      {
+        "url": "http://phonepe-cashback-scratchcard.top/claim-reward",
+        "status": 200,
+        "verdict": "dangerous",
+        "risk_score": 1.0,
+        "confidence": 0.99,
+        "signals": [
+          {
+            "name": "brand_impersonation",
+            "weight": 0.35,
+            "detail": "Deceptive domain mimics trusted brand: PhonePe"
+          },
+          {
+            "name": "high_risk_tld",
+            "weight": 0.2,
+            "detail": "Domain uses an unusual or high-risk top-level domain (TLD)."
+          },
+          {
+            "name": "phishing_keywords",
+            "weight": 0.2,
+            "detail": "URL contains 2 high-risk credential/verification keywords."
+          }
+        ],
+        "simple_verdict": "Do not open",
+        "simple_reason": "Stop. This is not PhonePe. Do not open this link.",
+        "explanation": "Critical Risk: This link is a confirmed phishing threat pretending to be PhonePe (Official: phonepe.com). Identified red flags: Deceptive domain mimics trusted brand: PhonePe, Domain uses an unusual or high-risk top-level domain (TLD).."
+      },
+      {
+        "url": "http://accounts-google-recovery-login.top/signin/v2",
+        "status": 200,
+        "verdict": "dangerous",
+        "risk_score": 1.0,
+        "confidence": 0.99,
+        "signals": [
+          {
+            "name": "brand_impersonation",
+            "weight": 0.35,
+            "detail": "Deceptive domain mimics trusted brand: Google Pay"
+          },
+          {
+            "name": "high_risk_tld",
+            "weight": 0.2,
+            "detail": "Domain uses an unusual or high-risk top-level domain (TLD)."
+          },
+          {
+            "name": "phishing_keywords",
+            "weight": 0.25,
+            "detail": "URL contains 4 high-risk credential/verification keywords."
+          }
+        ],
+        "simple_verdict": "Do not open",
+        "simple_reason": "Stop. This is not Google Pay. Do not open this link.",
+        "explanation": "Critical Risk: This link is a confirmed phishing threat pretending to be Google Pay (Official: pay.google.com). Identified red flags: Deceptive domain mimics trusted brand: Google Pay, Domain uses an unusual or high-risk top-level domain (TLD).."
+      },
+      {
+        "url": "http://appleid-apple-manage-security.xyz/login",
+        "status": 200,
+        "verdict": "dangerous",
+        "risk_score": 1.0,
+        "confidence": 0.99,
+        "signals": [
+          {
+            "name": "brand_impersonation",
+            "weight": 0.35,
+            "detail": "Deceptive domain mimics trusted brand: Apple"
+          },
+          {
+            "name": "high_risk_tld",
+            "weight": 0.2,
+            "detail": "Domain uses an unusual or high-risk top-level domain (TLD)."
+          },
+          {
+            "name": "phishing_keywords",
+            "weight": 0.1,
+            "detail": "URL contains 1 high-risk credential/verification keywords."
+          }
+        ],
+        "simple_verdict": "Do not open",
+        "simple_reason": "Stop. This is not Apple. Do not open this link.",
+        "explanation": "Critical Risk: This link is a confirmed phishing threat pretending to be Apple (Official: apple.com). Identified red flags: Deceptive domain mimics trusted brand: Apple, Domain uses an unusual or high-risk top-level domain (TLD).."
+      },
+      {
+        "url": "http://netflix-billing-update-required.online/youraccount",
+        "status": 200,
+        "verdict": "dangerous",
+        "risk_score": 1.0,
+        "confidence": 0.99,
+        "signals": [
+          {
+            "name": "brand_impersonation",
+            "weight": 0.35,
+            "detail": "Deceptive domain mimics trusted brand: Netflix"
+          },
+          {
+            "name": "high_risk_tld",
+            "weight": 0.2,
+            "detail": "Domain uses an unusual or high-risk top-level domain (TLD)."
+          },
+          {
+            "name": "phishing_keywords",
+            "weight": 0.25,
+            "detail": "URL contains 3 high-risk credential/verification keywords."
+          }
+        ],
+        "simple_verdict": "Do not open",
+        "simple_reason": "Stop. This is not Netflix. Do not open this link.",
+        "explanation": "Critical Risk: This link is a confirmed phishing threat pretending to be Netflix (Official: netflix.com). Identified red flags: Deceptive domain mimics trusted brand: Netflix, Domain uses an unusual or high-risk top-level domain (TLD).."
+      },
+      {
+        "url": "http://amazon-account-suspended-order.club/ap/signin",
+        "status": 200,
+        "verdict": "dangerous",
+        "risk_score": 1.0,
+        "confidence": 0.99,
+        "signals": [
+          {
+            "name": "brand_impersonation",
+            "weight": 0.35,
+            "detail": "Deceptive domain mimics trusted brand: Amazon"
+          },
+          {
+            "name": "high_risk_tld",
+            "weight": 0.2,
+            "detail": "Domain uses an unusual or high-risk top-level domain (TLD)."
+          },
+          {
+            "name": "phishing_keywords",
+            "weight": 0.2,
+            "detail": "URL contains 2 high-risk credential/verification keywords."
+          }
+        ],
+        "simple_verdict": "Do not open",
+        "simple_reason": "Stop. This is not Amazon. Do not open this link.",
+        "explanation": "Critical Risk: This link is a confirmed phishing threat pretending to be Amazon (Official: amazon.com). Identified red flags: Deceptive domain mimics trusted brand: Amazon, Domain uses an unusual or high-risk top-level domain (TLD).."
+      },
+      {
+        "url": "http://192.241.212.15/bank/login.html",
+        "status": 200,
+        "verdict": "suspicious",
+        "risk_score": 0.72,
+        "confidence": 0.72,
+        "signals": [
+          {
+            "name": "raw_ip_host",
+            "weight": 0.3,
+            "detail": "URL uses direct IP address instead of registered domain."
+          },
+          {
+            "name": "phishing_keywords",
+            "weight": 0.1,
+            "detail": "URL contains 1 high-risk credential/verification keywords."
+          }
+        ],
+        "simple_verdict": "Be careful",
+        "simple_reason": "This link looks unusual. Ask family before opening it.",
+        "explanation": "Caution advised: This link exhibits suspicious anomalies (e.g. unverified registrar or high-risk domain patterns)."
+      },
+      {
+        "url": "http://45.142.214.123/kyc/verify?token=93821038",
+        "status": 200,
+        "verdict": "dangerous",
+        "risk_score": 0.76,
+        "confidence": 0.76,
+        "signals": [
+          {
+            "name": "raw_ip_host",
+            "weight": 0.3,
+            "detail": "URL uses direct IP address instead of registered domain."
+          },
+          {
+            "name": "phishing_keywords",
+            "weight": 0.2,
+            "detail": "URL contains 2 high-risk credential/verification keywords."
+          }
+        ],
+        "simple_verdict": "Do not open",
+        "simple_reason": "Stop. This is a scam link. Do not open it.",
+        "explanation": "Critical Risk: This link is a confirmed phishing threat posing as an authorized service. Identified red flags: URL uses direct IP address instead of registered domain., URL contains 2 high-risk credential/verification keywords.."
+      },
+      {
+        "url": "http://binance-kyc-unlock-withdrawals.buzz/login",
+        "status": 200,
+        "verdict": "suspicious",
+        "risk_score": 0.72,
+        "confidence": 0.72,
+        "signals": [
+          {
+            "name": "high_risk_tld",
+            "weight": 0.2,
+            "detail": "Domain uses an unusual or high-risk top-level domain (TLD)."
+          },
+          {
+            "name": "phishing_keywords",
+            "weight": 0.2,
+            "detail": "URL contains 2 high-risk credential/verification keywords."
+          }
+        ],
+        "simple_verdict": "Be careful",
+        "simple_reason": "This link looks unusual. Ask family before opening it.",
+        "explanation": "Caution advised: This link exhibits suspicious anomalies (e.g. unverified registrar or high-risk domain patterns)."
+      },
+      {
+        "url": "http://electricity-bill-power-cut-warning.buzz/pay",
+        "status": 200,
+        "verdict": "suspicious",
+        "risk_score": 0.64,
+        "confidence": 0.65,
+        "signals": [
+          {
+            "name": "high_risk_tld",
+            "weight": 0.2,
+            "detail": "Domain uses an unusual or high-risk top-level domain (TLD)."
+          }
+        ],
+        "simple_verdict": "Be careful",
+        "simple_reason": "This link looks unusual. Ask family before opening it.",
+        "explanation": "Caution advised: This link exhibits suspicious anomalies (e.g. unverified registrar or high-risk domain patterns)."
+      },
+      {
+        "url": "http://challan-traffic-police-fine-urgent.xyz/pay",
+        "status": 200,
+        "verdict": "suspicious",
+        "risk_score": 0.64,
+        "confidence": 0.65,
+        "signals": [
+          {
+            "name": "high_risk_tld",
+            "weight": 0.2,
+            "detail": "Domain uses an unusual or high-risk top-level domain (TLD)."
+          }
+        ],
+        "simple_verdict": "Be careful",
+        "simple_reason": "This link looks unusual. Ask family before opening it.",
+        "explanation": "Caution advised: This link exhibits suspicious anomalies (e.g. unverified registrar or high-risk domain patterns)."
+      },
+      {
+        "url": "http://epfo-pf-balance-withdrawal-online.site/portal",
+        "status": 200,
+        "verdict": "dangerous",
+        "risk_score": 0.98,
+        "confidence": 0.98,
+        "signals": [
+          {
+            "name": "brand_impersonation",
+            "weight": 0.35,
+            "detail": "Deceptive domain mimics trusted brand: EPFO"
+          },
+          {
+            "name": "high_risk_tld",
+            "weight": 0.2,
+            "detail": "Domain uses an unusual or high-risk top-level domain (TLD)."
+          }
+        ],
+        "simple_verdict": "Do not open",
+        "simple_reason": "Stop. This is not EPFO. Do not open this link.",
+        "explanation": "Critical Risk: This link is a confirmed phishing threat pretending to be EPFO (Official: epfindia.gov.in). Identified red flags: Deceptive domain mimics trusted brand: EPFO, Domain uses an unusual or high-risk top-level domain (TLD).."
+      },
+      {
+        "url": "http://www.amzon-security.top/order",
+        "status": 200,
+        "verdict": "suspicious",
+        "risk_score": 0.64,
+        "confidence": 0.65,
+        "signals": [
+          {
+            "name": "high_risk_tld",
+            "weight": 0.2,
+            "detail": "Domain uses an unusual or high-risk top-level domain (TLD)."
+          }
+        ],
+        "simple_verdict": "Be careful",
+        "simple_reason": "This link looks unusual. Ask family before opening it.",
+        "explanation": "Caution advised: This link exhibits suspicious anomalies (e.g. unverified registrar or high-risk domain patterns)."
+      },
+      {
+        "url": "http://secure-login-account-update.xyz/login",
+        "status": 200,
+        "verdict": "dangerous",
+        "risk_score": 1.0,
+        "confidence": 0.99,
+        "signals": [
+          {
+            "name": "blocklist_hit",
+            "weight": 1.0,
+            "detail": "Domain is flagged in the active phishing blocklist registry."
+          }
+        ],
+        "simple_verdict": "Do not open",
+        "simple_reason": "Stop. This is a scam link. Do not open it.",
+        "explanation": "Critical Risk: This link is a confirmed phishing threat posing as an authorized service. Identified red flags: Domain is flagged in the active phishing blocklist registry.."
+      }
+    ]
+  },
+  "samples": [
+    {
+      "sample": "hinglish_kyc",
+      "lang": "en",
+      "web": {
+        "status": 200,
+        "verdict": "dangerous",
+        "verdict_code": "high_risk",
+        "risk_score": 1.0,
+        "detected_language": "hinglish",
+        "partial_link_coverage": false,
+        "external_checks": [
+          {
+            "check": "local_blocklist",
+            "status": "flagged",
+            "label_hi": "ज्ञात ठगी लिंक सूची में मिला",
+            "label_mr": "ज्ञात फसव्या लिंक यादीत आढळले",
+            "label_en": "Matched known phishing blocklist"
+          },
+          {
+            "check": "live_website_fetch",
+            "status": "could_not_verify",
+            "label_hi": "वेबसाइट को लाइव खोलकर नहीं जाँचा गया (पुष्टि नहीं हो सकी)",
+            "label_mr": "वेबसाइट थेट उघडून तपासली गेली नाही (खात्री होऊ शकली नाही)",
+            "label_en": "Live website was not fetched (could not verify destination)"
+          },
+          {
+            "check": "sender_identity",
+            "status": "could_not_verify",
+            "label_hi": "भेजने वाले की पहचान की पुष्टि नहीं की जा सकती",
+            "label_mr": "पाठवणाऱ्याची ओळख पडताळता आली नाही",
+            "label_en": "Sender identity could not be verified"
+          },
+          {
+            "check": "ai_language_analysis",
+            "status": "could_not_verify",
+            "label_hi": "क्लाउड AI उपलब्ध नहीं था — स्थानीय नियम व मॉडल से जाँच की गई",
+            "label_mr": "क्लाउड AI उपलब्ध नव्हते — स्थानिक नियम व मॉडेलने तपासणी केली",
+            "label_en": "Cloud AI unavailable — analyzed using local model and rules"
+          }
+        ]
+      },
+      "mobile": {
+        "status": 200,
+        "verdict": "dangerous",
+        "risk_score": 1.0,
+        "confidence": 0.99,
+        "signals": [
+          {
+            "name": "blocklist_hit",
+            "weight": 1.0,
+            "detail": "Domain is flagged in the active phishing blocklist registry."
+          }
+        ],
+        "simple_verdict": "Do not open",
+        "simple_reason": "Stop. This is not State Bank of India. Do not open this link.",
+        "explanation": "Critical Risk: This link is a confirmed phishing threat pretending to be State Bank of India (SBI) (Official: sbi.co.in). Identified red flags: Domain is flagged in the active phishing blocklist registry.."
+      }
+    },
+    {
+      "sample": "hinglish_kyc",
+      "lang": "hi",
+      "web": {
+        "status": 200,
+        "verdict": "dangerous",
+        "verdict_code": "high_risk",
+        "risk_score": 1.0,
+        "detected_language": "hinglish",
+        "partial_link_coverage": false,
+        "external_checks": [
+          {
+            "check": "local_blocklist",
+            "status": "flagged",
+            "label_hi": "ज्ञात ठगी लिंक सूची में मिला",
+            "label_mr": "ज्ञात फसव्या लिंक यादीत आढळले",
+            "label_en": "Matched known phishing blocklist"
+          },
+          {
+            "check": "live_website_fetch",
+            "status": "could_not_verify",
+            "label_hi": "वेबसाइट को लाइव खोलकर नहीं जाँचा गया (पुष्टि नहीं हो सकी)",
+            "label_mr": "वेबसाइट थेट उघडून तपासली गेली नाही (खात्री होऊ शकली नाही)",
+            "label_en": "Live website was not fetched (could not verify destination)"
+          },
+          {
+            "check": "sender_identity",
+            "status": "could_not_verify",
+            "label_hi": "भेजने वाले की पहचान की पुष्टि नहीं की जा सकती",
+            "label_mr": "पाठवणाऱ्याची ओळख पडताळता आली नाही",
+            "label_en": "Sender identity could not be verified"
+          },
+          {
+            "check": "ai_language_analysis",
+            "status": "could_not_verify",
+            "label_hi": "क्लाउड AI उपलब्ध नहीं था — स्थानीय नियम व मॉडल से जाँच की गई",
+            "label_mr": "क्लाउड AI उपलब्ध नव्हते — स्थानिक नियम व मॉडेलने तपासणी केली",
+            "label_en": "Cloud AI unavailable — analyzed using local model and rules"
+          }
+        ]
+      },
+      "mobile": {
+        "status": 200,
+        "verdict": "dangerous",
+        "risk_score": 1.0,
+        "confidence": 0.99,
+        "signals": [
+          {
+            "name": "blocklist_hit",
+            "weight": 1.0,
+            "detail": "Domain is flagged in the active phishing blocklist registry."
+          }
+        ],
+        "simple_verdict": "मत खोलें",
+        "simple_reason": "रुकें। यह State Bank of India नहीं है। यह लिंक न खोलें।",
+        "explanation": "चेतावनी! यह एक खतरनाक फ़िशिंग प्रयास है। State Bank of India (SBI) (Official: sbi.co.in) का रूप बनाकर आपके बैंक/खाते का डेटा चुराने का प्रयास किया जा रहा है (Domain is flagged in the active phishing blocklist registry.)।"
+      }
+    },
+    {
+      "sample": "hinglish_kyc",
+      "lang": "mr",
+      "web": {
+        "status": 200,
+        "verdict": "dangerous",
+        "verdict_code": "high_risk",
+        "risk_score": 1.0,
+        "detected_language": "hinglish",
+        "partial_link_coverage": false,
+        "external_checks": [
+          {
+            "check": "local_blocklist",
+            "status": "flagged",
+            "label_hi": "ज्ञात ठगी लिंक सूची में मिला",
+            "label_mr": "ज्ञात फसव्या लिंक यादीत आढळले",
+            "label_en": "Matched known phishing blocklist"
+          },
+          {
+            "check": "live_website_fetch",
+            "status": "could_not_verify",
+            "label_hi": "वेबसाइट को लाइव खोलकर नहीं जाँचा गया (पुष्टि नहीं हो सकी)",
+            "label_mr": "वेबसाइट थेट उघडून तपासली गेली नाही (खात्री होऊ शकली नाही)",
+            "label_en": "Live website was not fetched (could not verify destination)"
+          },
+          {
+            "check": "sender_identity",
+            "status": "could_not_verify",
+            "label_hi": "भेजने वाले की पहचान की पुष्टि नहीं की जा सकती",
+            "label_mr": "पाठवणाऱ्याची ओळख पडताळता आली नाही",
+            "label_en": "Sender identity could not be verified"
+          },
+          {
+            "check": "ai_language_analysis",
+            "status": "could_not_verify",
+            "label_hi": "क्लाउड AI उपलब्ध नहीं था — स्थानीय नियम व मॉडल से जाँच की गई",
+            "label_mr": "क्लाउड AI उपलब्ध नव्हते — स्थानिक नियम व मॉडेलने तपासणी केली",
+            "label_en": "Cloud AI unavailable — analyzed using local model and rules"
+          }
+        ]
+      },
+      "mobile": {
+        "status": 200,
+        "verdict": "dangerous",
+        "risk_score": 1.0,
+        "confidence": 0.99,
+        "signals": [
+          {
+            "name": "blocklist_hit",
+            "weight": 1.0,
+            "detail": "Domain is flagged in the active phishing blocklist registry."
+          }
+        ],
+        "simple_verdict": "Do not open",
+        "simple_reason": "Stop. This is not State Bank of India. Do not open this link.",
+        "explanation": "Critical Risk: This link is a confirmed phishing threat pretending to be State Bank of India (SBI) (Official: sbi.co.in). Identified red flags: Domain is flagged in the active phishing blocklist registry.."
+      }
+    },
+    {
+      "sample": "marathi_bijli",
+      "lang": "en",
+      "web": {
+        "status": 200,
+        "verdict": "dangerous",
+        "verdict_code": "high_risk",
+        "risk_score": 0.82,
+        "detected_language": "mr",
+        "partial_link_coverage": false,
+        "external_checks": [
+          {
+            "check": "local_blocklist",
+            "status": "checked_no_match",
+            "label_hi": "ज्ञात ठगी लिंक सूची में कोई मैच नहीं मिला",
+            "label_mr": "ज्ञात फसव्या लिंक यादीत जुळणी नाही",
+            "label_en": "No match in local phishing blocklist"
+          },
+          {
+            "check": "live_website_fetch",
+            "status": "could_not_verify",
+            "label_hi": "वेबसाइट को लाइव खोलकर नहीं जाँचा गया (पुष्टि नहीं हो सकी)",
+            "label_mr": "वेबसाइट थेट उघडून तपासली गेली नाही (खात्री होऊ शकली नाही)",
+            "label_en": "Live website was not fetched (could not verify destination)"
+          },
+          {
+            "check": "sender_identity",
+            "status": "could_not_verify",
+            "label_hi": "भेजने वाले की पहचान की पुष्टि नहीं की जा सकती",
+            "label_mr": "पाठवणाऱ्याची ओळख पडताळता आली नाही",
+            "label_en": "Sender identity could not be verified"
+          },
+          {
+            "check": "ai_language_analysis",
+            "status": "could_not_verify",
+            "label_hi": "क्लाउड AI उपलब्ध नहीं था — स्थानीय नियम व मॉडल से जाँच की गई",
+            "label_mr": "क्लाउड AI उपलब्ध नव्हते — स्थानिक नियम व मॉडेलने तपासणी केली",
+            "label_en": "Cloud AI unavailable — analyzed using local model and rules"
+          }
+        ]
+      },
+      "mobile": {
+        "status": 200,
+        "verdict": "suspicious",
+        "risk_score": 0.64,
+        "confidence": 0.65,
+        "signals": [
+          {
+            "name": "high_risk_tld",
+            "weight": 0.2,
+            "detail": "Domain uses an unusual or high-risk top-level domain (TLD)."
+          }
+        ],
+        "simple_verdict": "Be careful",
+        "simple_reason": "This link looks unusual. Ask family before opening it.",
+        "explanation": "Caution advised: This link exhibits suspicious anomalies (e.g. unverified registrar or high-risk domain patterns)."
+      }
+    },
+    {
+      "sample": "marathi_bijli",
+      "lang": "hi",
+      "web": {
+        "status": 200,
+        "verdict": "dangerous",
+        "verdict_code": "high_risk",
+        "risk_score": 0.82,
+        "detected_language": "mr",
+        "partial_link_coverage": false,
+        "external_checks": [
+          {
+            "check": "local_blocklist",
+            "status": "checked_no_match",
+            "label_hi": "ज्ञात ठगी लिंक सूची में कोई मैच नहीं मिला",
+            "label_mr": "ज्ञात फसव्या लिंक यादीत जुळणी नाही",
+            "label_en": "No match in local phishing blocklist"
+          },
+          {
+            "check": "live_website_fetch",
+            "status": "could_not_verify",
+            "label_hi": "वेबसाइट को लाइव खोलकर नहीं जाँचा गया (पुष्टि नहीं हो सकी)",
+            "label_mr": "वेबसाइट थेट उघडून तपासली गेली नाही (खात्री होऊ शकली नाही)",
+            "label_en": "Live website was not fetched (could not verify destination)"
+          },
+          {
+            "check": "sender_identity",
+            "status": "could_not_verify",
+            "label_hi": "भेजने वाले की पहचान की पुष्टि नहीं की जा सकती",
+            "label_mr": "पाठवणाऱ्याची ओळख पडताळता आली नाही",
+            "label_en": "Sender identity could not be verified"
+          },
+          {
+            "check": "ai_language_analysis",
+            "status": "could_not_verify",
+            "label_hi": "क्लाउड AI उपलब्ध नहीं था — स्थानीय नियम व मॉडल से जाँच की गई",
+            "label_mr": "क्लाउड AI उपलब्ध नव्हते — स्थानिक नियम व मॉडेलने तपासणी केली",
+            "label_en": "Cloud AI unavailable — analyzed using local model and rules"
+          }
+        ]
+      },
+      "mobile": {
+        "status": 200,
+        "verdict": "suspicious",
+        "risk_score": 0.64,
+        "confidence": 0.65,
+        "signals": [
+          {
+            "name": "high_risk_tld",
+            "weight": 0.2,
+            "detail": "Domain uses an unusual or high-risk top-level domain (TLD)."
+          }
+        ],
+        "simple_verdict": "सावधान रहें",
+        "simple_reason": "यह लिंक संदिग्ध है। परिवार से पूछें, फिर खोलें।",
+        "explanation": "यह लिंक संदिग्ध है। इसमें कुछ असामान्य पैटर्न और नए डोमेन के लक्षण हैं जो फ़िशिंग में उपयोग किए जाते हैं।"
+      }
+    },
+    {
+      "sample": "marathi_bijli",
+      "lang": "mr",
+      "web": {
+        "status": 200,
+        "verdict": "dangerous",
+        "verdict_code": "high_risk",
+        "risk_score": 0.82,
+        "detected_language": "mr",
+        "partial_link_coverage": false,
+        "external_checks": [
+          {
+            "check": "local_blocklist",
+            "status": "checked_no_match",
+            "label_hi": "ज्ञात ठगी लिंक सूची में कोई मैच नहीं मिला",
+            "label_mr": "ज्ञात फसव्या लिंक यादीत जुळणी नाही",
+            "label_en": "No match in local phishing blocklist"
+          },
+          {
+            "check": "live_website_fetch",
+            "status": "could_not_verify",
+            "label_hi": "वेबसाइट को लाइव खोलकर नहीं जाँचा गया (पुष्टि नहीं हो सकी)",
+            "label_mr": "वेबसाइट थेट उघडून तपासली गेली नाही (खात्री होऊ शकली नाही)",
+            "label_en": "Live website was not fetched (could not verify destination)"
+          },
+          {
+            "check": "sender_identity",
+            "status": "could_not_verify",
+            "label_hi": "भेजने वाले की पहचान की पुष्टि नहीं की जा सकती",
+            "label_mr": "पाठवणाऱ्याची ओळख पडताळता आली नाही",
+            "label_en": "Sender identity could not be verified"
+          },
+          {
+            "check": "ai_language_analysis",
+            "status": "could_not_verify",
+            "label_hi": "क्लाउड AI उपलब्ध नहीं था — स्थानीय नियम व मॉडल से जाँच की गई",
+            "label_mr": "क्लाउड AI उपलब्ध नव्हते — स्थानिक नियम व मॉडेलने तपासणी केली",
+            "label_en": "Cloud AI unavailable — analyzed using local model and rules"
+          }
+        ]
+      },
+      "mobile": {
+        "status": 200,
+        "verdict": "suspicious",
+        "risk_score": 0.64,
+        "confidence": 0.65,
+        "signals": [
+          {
+            "name": "high_risk_tld",
+            "weight": 0.2,
+            "detail": "Domain uses an unusual or high-risk top-level domain (TLD)."
+          }
+        ],
+        "simple_verdict": "Be careful",
+        "simple_reason": "This link looks unusual. Ask family before opening it.",
+        "explanation": "Caution advised: This link exhibits suspicious anomalies (e.g. unverified registrar or high-risk domain patterns)."
+      }
+    },
+    {
+      "sample": "hindi_bijli",
+      "lang": "en",
+      "web": {
+        "status": 200,
+        "verdict": "dangerous",
+        "verdict_code": "high_risk",
+        "risk_score": 0.82,
+        "detected_language": "hi",
+        "partial_link_coverage": false,
+        "external_checks": [
+          {
+            "check": "local_blocklist",
+            "status": "checked_no_match",
+            "label_hi": "ज्ञात ठगी लिंक सूची में कोई मैच नहीं मिला",
+            "label_mr": "ज्ञात फसव्या लिंक यादीत जुळणी नाही",
+            "label_en": "No match in local phishing blocklist"
+          },
+          {
+            "check": "live_website_fetch",
+            "status": "could_not_verify",
+            "label_hi": "वेबसाइट को लाइव खोलकर नहीं जाँचा गया (पुष्टि नहीं हो सकी)",
+            "label_mr": "वेबसाइट थेट उघडून तपासली गेली नाही (खात्री होऊ शकली नाही)",
+            "label_en": "Live website was not fetched (could not verify destination)"
+          },
+          {
+            "check": "sender_identity",
+            "status": "could_not_verify",
+            "label_hi": "भेजने वाले की पहचान की पुष्टि नहीं की जा सकती",
+            "label_mr": "पाठवणाऱ्याची ओळख पडताळता आली नाही",
+            "label_en": "Sender identity could not be verified"
+          },
+          {
+            "check": "ai_language_analysis",
+            "status": "could_not_verify",
+            "label_hi": "क्लाउड AI उपलब्ध नहीं था — स्थानीय नियम व मॉडल से जाँच की गई",
+            "label_mr": "क्लाउड AI उपलब्ध नव्हते — स्थानिक नियम व मॉडेलने तपासणी केली",
+            "label_en": "Cloud AI unavailable — analyzed using local model and rules"
+          }
+        ]
+      },
+      "mobile": {
+        "status": 200,
+        "verdict": "suspicious",
+        "risk_score": 0.64,
+        "confidence": 0.65,
+        "signals": [
+          {
+            "name": "high_risk_tld",
+            "weight": 0.2,
+            "detail": "Domain uses an unusual or high-risk top-level domain (TLD)."
+          }
+        ],
+        "simple_verdict": "Be careful",
+        "simple_reason": "This link looks unusual. Ask family before opening it.",
+        "explanation": "Caution advised: This link exhibits suspicious anomalies (e.g. unverified registrar or high-risk domain patterns)."
+      }
+    },
+    {
+      "sample": "hindi_bijli",
+      "lang": "hi",
+      "web": {
+        "status": 200,
+        "verdict": "dangerous",
+        "verdict_code": "high_risk",
+        "risk_score": 0.82,
+        "detected_language": "hi",
+        "partial_link_coverage": false,
+        "external_checks": [
+          {
+            "check": "local_blocklist",
+            "status": "checked_no_match",
+            "label_hi": "ज्ञात ठगी लिंक सूची में कोई मैच नहीं मिला",
+            "label_mr": "ज्ञात फसव्या लिंक यादीत जुळणी नाही",
+            "label_en": "No match in local phishing blocklist"
+          },
+          {
+            "check": "live_website_fetch",
+            "status": "could_not_verify",
+            "label_hi": "वेबसाइट को लाइव खोलकर नहीं जाँचा गया (पुष्टि नहीं हो सकी)",
+            "label_mr": "वेबसाइट थेट उघडून तपासली गेली नाही (खात्री होऊ शकली नाही)",
+            "label_en": "Live website was not fetched (could not verify destination)"
+          },
+          {
+            "check": "sender_identity",
+            "status": "could_not_verify",
+            "label_hi": "भेजने वाले की पहचान की पुष्टि नहीं की जा सकती",
+            "label_mr": "पाठवणाऱ्याची ओळख पडताळता आली नाही",
+            "label_en": "Sender identity could not be verified"
+          },
+          {
+            "check": "ai_language_analysis",
+            "status": "could_not_verify",
+            "label_hi": "क्लाउड AI उपलब्ध नहीं था — स्थानीय नियम व मॉडल से जाँच की गई",
+            "label_mr": "क्लाउड AI उपलब्ध नव्हते — स्थानिक नियम व मॉडेलने तपासणी केली",
+            "label_en": "Cloud AI unavailable — analyzed using local model and rules"
+          }
+        ]
+      },
+      "mobile": {
+        "status": 200,
+        "verdict": "suspicious",
+        "risk_score": 0.64,
+        "confidence": 0.65,
+        "signals": [
+          {
+            "name": "high_risk_tld",
+            "weight": 0.2,
+            "detail": "Domain uses an unusual or high-risk top-level domain (TLD)."
+          }
+        ],
+        "simple_verdict": "सावधान रहें",
+        "simple_reason": "यह लिंक संदिग्ध है। परिवार से पूछें, फिर खोलें।",
+        "explanation": "यह लिंक संदिग्ध है। इसमें कुछ असामान्य पैटर्न और नए डोमेन के लक्षण हैं जो फ़िशिंग में उपयोग किए जाते हैं।"
+      }
+    },
+    {
+      "sample": "hindi_bijli",
+      "lang": "mr",
+      "web": {
+        "status": 200,
+        "verdict": "dangerous",
+        "verdict_code": "high_risk",
+        "risk_score": 0.82,
+        "detected_language": "hi",
+        "partial_link_coverage": false,
+        "external_checks": [
+          {
+            "check": "local_blocklist",
+            "status": "checked_no_match",
+            "label_hi": "ज्ञात ठगी लिंक सूची में कोई मैच नहीं मिला",
+            "label_mr": "ज्ञात फसव्या लिंक यादीत जुळणी नाही",
+            "label_en": "No match in local phishing blocklist"
+          },
+          {
+            "check": "live_website_fetch",
+            "status": "could_not_verify",
+            "label_hi": "वेबसाइट को लाइव खोलकर नहीं जाँचा गया (पुष्टि नहीं हो सकी)",
+            "label_mr": "वेबसाइट थेट उघडून तपासली गेली नाही (खात्री होऊ शकली नाही)",
+            "label_en": "Live website was not fetched (could not verify destination)"
+          },
+          {
+            "check": "sender_identity",
+            "status": "could_not_verify",
+            "label_hi": "भेजने वाले की पहचान की पुष्टि नहीं की जा सकती",
+            "label_mr": "पाठवणाऱ्याची ओळख पडताळता आली नाही",
+            "label_en": "Sender identity could not be verified"
+          },
+          {
+            "check": "ai_language_analysis",
+            "status": "could_not_verify",
+            "label_hi": "क्लाउड AI उपलब्ध नहीं था — स्थानीय नियम व मॉडल से जाँच की गई",
+            "label_mr": "क्लाउड AI उपलब्ध नव्हते — स्थानिक नियम व मॉडेलने तपासणी केली",
+            "label_en": "Cloud AI unavailable — analyzed using local model and rules"
+          }
+        ]
+      },
+      "mobile": {
+        "status": 200,
+        "verdict": "suspicious",
+        "risk_score": 0.64,
+        "confidence": 0.65,
+        "signals": [
+          {
+            "name": "high_risk_tld",
+            "weight": 0.2,
+            "detail": "Domain uses an unusual or high-risk top-level domain (TLD)."
+          }
+        ],
+        "simple_verdict": "Be careful",
+        "simple_reason": "This link looks unusual. Ask family before opening it.",
+        "explanation": "Caution advised: This link exhibits suspicious anomalies (e.g. unverified registrar or high-risk domain patterns)."
+      }
+    },
+    {
+      "sample": "benign_bank",
+      "lang": "en",
+      "web": {
+        "status": 200,
+        "verdict": "safe",
+        "verdict_code": "no_red_flags",
+        "risk_score": 0.2,
+        "detected_language": "en",
+        "partial_link_coverage": false,
+        "external_checks": [
+          {
+            "check": "local_blocklist",
+            "status": "checked_no_match",
+            "label_hi": "ज्ञात ठगी लिंक सूची में कोई मैच नहीं मिला",
+            "label_mr": "ज्ञात फसव्या लिंक यादीत जुळणी नाही",
+            "label_en": "No match in local phishing blocklist"
+          },
+          {
+            "check": "live_website_fetch",
+            "status": "could_not_verify",
+            "label_hi": "वेबसाइट को लाइव खोलकर नहीं जाँचा गया (पुष्टि नहीं हो सकी)",
+            "label_mr": "वेबसाइट थेट उघडून तपासली गेली नाही (खात्री होऊ शकली नाही)",
+            "label_en": "Live website was not fetched (could not verify destination)"
+          },
+          {
+            "check": "sender_identity",
+            "status": "could_not_verify",
+            "label_hi": "भेजने वाले की पहचान की पुष्टि नहीं की जा सकती",
+            "label_mr": "पाठवणाऱ्याची ओळख पडताळता आली नाही",
+            "label_en": "Sender identity could not be verified"
+          },
+          {
+            "check": "ai_language_analysis",
+            "status": "could_not_verify",
+            "label_hi": "क्लाउड AI उपलब्ध नहीं था — स्थानीय नियम व मॉडल से जाँच की गई",
+            "label_mr": "क्लाउड AI उपलब्ध नव्हते — स्थानिक नियम व मॉडेलने तपासणी केली",
+            "label_en": "Cloud AI unavailable — analyzed using local model and rules"
+          }
+        ]
+      },
+      "mobile": {
+        "status": 200,
+        "verdict": "suspicious",
+        "risk_score": 0.4924,
+        "confidence": 0.65,
+        "signals": [],
+        "simple_verdict": "Be careful",
+        "simple_reason": "This link looks unusual. Ask family before opening it.",
+        "explanation": "Caution advised: This link exhibits suspicious anomalies (e.g. unverified registrar or high-risk domain patterns)."
+      }
+    },
+    {
+      "sample": "benign_bank",
+      "lang": "hi",
+      "web": {
+        "status": 200,
+        "verdict": "safe",
+        "verdict_code": "no_red_flags",
+        "risk_score": 0.2,
+        "detected_language": "en",
+        "partial_link_coverage": false,
+        "external_checks": [
+          {
+            "check": "local_blocklist",
+            "status": "checked_no_match",
+            "label_hi": "ज्ञात ठगी लिंक सूची में कोई मैच नहीं मिला",
+            "label_mr": "ज्ञात फसव्या लिंक यादीत जुळणी नाही",
+            "label_en": "No match in local phishing blocklist"
+          },
+          {
+            "check": "live_website_fetch",
+            "status": "could_not_verify",
+            "label_hi": "वेबसाइट को लाइव खोलकर नहीं जाँचा गया (पुष्टि नहीं हो सकी)",
+            "label_mr": "वेबसाइट थेट उघडून तपासली गेली नाही (खात्री होऊ शकली नाही)",
+            "label_en": "Live website was not fetched (could not verify destination)"
+          },
+          {
+            "check": "sender_identity",
+            "status": "could_not_verify",
+            "label_hi": "भेजने वाले की पहचान की पुष्टि नहीं की जा सकती",
+            "label_mr": "पाठवणाऱ्याची ओळख पडताळता आली नाही",
+            "label_en": "Sender identity could not be verified"
+          },
+          {
+            "check": "ai_language_analysis",
+            "status": "could_not_verify",
+            "label_hi": "क्लाउड AI उपलब्ध नहीं था — स्थानीय नियम व मॉडल से जाँच की गई",
+            "label_mr": "क्लाउड AI उपलब्ध नव्हते — स्थानिक नियम व मॉडेलने तपासणी केली",
+            "label_en": "Cloud AI unavailable — analyzed using local model and rules"
+          }
+        ]
+      },
+      "mobile": {
+        "status": 200,
+        "verdict": "suspicious",
+        "risk_score": 0.4924,
+        "confidence": 0.65,
+        "signals": [],
+        "simple_verdict": "सावधान रहें",
+        "simple_reason": "यह लिंक संदिग्ध है। परिवार से पूछें, फिर खोलें।",
+        "explanation": "यह लिंक संदिग्ध है। इसमें कुछ असामान्य पैटर्न और नए डोमेन के लक्षण हैं जो फ़िशिंग में उपयोग किए जाते हैं।"
+      }
+    },
+    {
+      "sample": "benign_bank",
+      "lang": "mr",
+      "web": {
+        "status": 200,
+        "verdict": "safe",
+        "verdict_code": "no_red_flags",
+        "risk_score": 0.2,
+        "detected_language": "en",
+        "partial_link_coverage": false,
+        "external_checks": [
+          {
+            "check": "local_blocklist",
+            "status": "checked_no_match",
+            "label_hi": "ज्ञात ठगी लिंक सूची में कोई मैच नहीं मिला",
+            "label_mr": "ज्ञात फसव्या लिंक यादीत जुळणी नाही",
+            "label_en": "No match in local phishing blocklist"
+          },
+          {
+            "check": "live_website_fetch",
+            "status": "could_not_verify",
+            "label_hi": "वेबसाइट को लाइव खोलकर नहीं जाँचा गया (पुष्टि नहीं हो सकी)",
+            "label_mr": "वेबसाइट थेट उघडून तपासली गेली नाही (खात्री होऊ शकली नाही)",
+            "label_en": "Live website was not fetched (could not verify destination)"
+          },
+          {
+            "check": "sender_identity",
+            "status": "could_not_verify",
+            "label_hi": "भेजने वाले की पहचान की पुष्टि नहीं की जा सकती",
+            "label_mr": "पाठवणाऱ्याची ओळख पडताळता आली नाही",
+            "label_en": "Sender identity could not be verified"
+          },
+          {
+            "check": "ai_language_analysis",
+            "status": "could_not_verify",
+            "label_hi": "क्लाउड AI उपलब्ध नहीं था — स्थानीय नियम व मॉडल से जाँच की गई",
+            "label_mr": "क्लाउड AI उपलब्ध नव्हते — स्थानिक नियम व मॉडेलने तपासणी केली",
+            "label_en": "Cloud AI unavailable — analyzed using local model and rules"
+          }
+        ]
+      },
+      "mobile": {
+        "status": 200,
+        "verdict": "suspicious",
+        "risk_score": 0.4924,
+        "confidence": 0.65,
+        "signals": [],
+        "simple_verdict": "Be careful",
+        "simple_reason": "This link looks unusual. Ask family before opening it.",
+        "explanation": "Caution advised: This link exhibits suspicious anomalies (e.g. unverified registrar or high-risk domain patterns)."
+      }
+    },
+    {
+      "sample": "multi_link_tricky",
+      "lang": "en",
+      "web": {
+        "status": 200,
+        "verdict": "dangerous",
+        "verdict_code": "high_risk",
+        "risk_score": 1.0,
+        "detected_language": "en",
+        "partial_link_coverage": false,
+        "external_checks": [
+          {
+            "check": "local_blocklist",
+            "status": "flagged",
+            "label_hi": "ज्ञात ठगी लिंक सूची में मिला",
+            "label_mr": "ज्ञात फसव्या लिंक यादीत आढळले",
+            "label_en": "Matched known phishing blocklist"
+          },
+          {
+            "check": "live_website_fetch",
+            "status": "could_not_verify",
+            "label_hi": "वेबसाइट को लाइव खोलकर नहीं जाँचा गया (पुष्टि नहीं हो सकी)",
+            "label_mr": "वेबसाइट थेट उघडून तपासली गेली नाही (खात्री होऊ शकली नाही)",
+            "label_en": "Live website was not fetched (could not verify destination)"
+          },
+          {
+            "check": "sender_identity",
+            "status": "could_not_verify",
+            "label_hi": "भेजने वाले की पहचान की पुष्टि नहीं की जा सकती",
+            "label_mr": "पाठवणाऱ्याची ओळख पडताळता आली नाही",
+            "label_en": "Sender identity could not be verified"
+          },
+          {
+            "check": "ai_language_analysis",
+            "status": "could_not_verify",
+            "label_hi": "क्लाउड AI उपलब्ध नहीं था — स्थानीय नियम व मॉडल से जाँच की गई",
+            "label_mr": "क्लाउड AI उपलब्ध नव्हते — स्थानिक नियम व मॉडेलने तपासणी केली",
+            "label_en": "Cloud AI unavailable — analyzed using local model and rules"
+          }
+        ]
+      },
+      "mobile": {
+        "status": 200,
+        "verdict": "dangerous",
+        "risk_score": 1.0,
+        "confidence": 0.99,
+        "signals": [
+          {
+            "name": "blocklist_hit",
+            "weight": 1.0,
+            "detail": "Domain is flagged in the active phishing blocklist registry."
+          }
+        ],
+        "simple_verdict": "Do not open",
+        "simple_reason": "Stop. This is not State Bank of India. Do not open this link.",
+        "explanation": "Critical Risk: This link is a confirmed phishing threat pretending to be State Bank of India (SBI) (Official: sbi.co.in). Identified red flags: Domain is flagged in the active phishing blocklist registry.."
+      }
+    },
+    {
+      "sample": "multi_link_tricky",
+      "lang": "hi",
+      "web": {
+        "status": 200,
+        "verdict": "dangerous",
+        "verdict_code": "high_risk",
+        "risk_score": 1.0,
+        "detected_language": "en",
+        "partial_link_coverage": false,
+        "external_checks": [
+          {
+            "check": "local_blocklist",
+            "status": "flagged",
+            "label_hi": "ज्ञात ठगी लिंक सूची में मिला",
+            "label_mr": "ज्ञात फसव्या लिंक यादीत आढळले",
+            "label_en": "Matched known phishing blocklist"
+          },
+          {
+            "check": "live_website_fetch",
+            "status": "could_not_verify",
+            "label_hi": "वेबसाइट को लाइव खोलकर नहीं जाँचा गया (पुष्टि नहीं हो सकी)",
+            "label_mr": "वेबसाइट थेट उघडून तपासली गेली नाही (खात्री होऊ शकली नाही)",
+            "label_en": "Live website was not fetched (could not verify destination)"
+          },
+          {
+            "check": "sender_identity",
+            "status": "could_not_verify",
+            "label_hi": "भेजने वाले की पहचान की पुष्टि नहीं की जा सकती",
+            "label_mr": "पाठवणाऱ्याची ओळख पडताळता आली नाही",
+            "label_en": "Sender identity could not be verified"
+          },
+          {
+            "check": "ai_language_analysis",
+            "status": "could_not_verify",
+            "label_hi": "क्लाउड AI उपलब्ध नहीं था — स्थानीय नियम व मॉडल से जाँच की गई",
+            "label_mr": "क्लाउड AI उपलब्ध नव्हते — स्थानिक नियम व मॉडेलने तपासणी केली",
+            "label_en": "Cloud AI unavailable — analyzed using local model and rules"
+          }
+        ]
+      },
+      "mobile": {
+        "status": 200,
+        "verdict": "dangerous",
+        "risk_score": 1.0,
+        "confidence": 0.99,
+        "signals": [
+          {
+            "name": "blocklist_hit",
+            "weight": 1.0,
+            "detail": "Domain is flagged in the active phishing blocklist registry."
+          }
+        ],
+        "simple_verdict": "मत खोलें",
+        "simple_reason": "रुकें। यह State Bank of India नहीं है। यह लिंक न खोलें।",
+        "explanation": "चेतावनी! यह एक खतरनाक फ़िशिंग प्रयास है। State Bank of India (SBI) (Official: sbi.co.in) का रूप बनाकर आपके बैंक/खाते का डेटा चुराने का प्रयास किया जा रहा है (Domain is flagged in the active phishing blocklist registry.)।"
+      }
+    },
+    {
+      "sample": "multi_link_tricky",
+      "lang": "mr",
+      "web": {
+        "status": 200,
+        "verdict": "dangerous",
+        "verdict_code": "high_risk",
+        "risk_score": 1.0,
+        "detected_language": "en",
+        "partial_link_coverage": false,
+        "external_checks": [
+          {
+            "check": "local_blocklist",
+            "status": "flagged",
+            "label_hi": "ज्ञात ठगी लिंक सूची में मिला",
+            "label_mr": "ज्ञात फसव्या लिंक यादीत आढळले",
+            "label_en": "Matched known phishing blocklist"
+          },
+          {
+            "check": "live_website_fetch",
+            "status": "could_not_verify",
+            "label_hi": "वेबसाइट को लाइव खोलकर नहीं जाँचा गया (पुष्टि नहीं हो सकी)",
+            "label_mr": "वेबसाइट थेट उघडून तपासली गेली नाही (खात्री होऊ शकली नाही)",
+            "label_en": "Live website was not fetched (could not verify destination)"
+          },
+          {
+            "check": "sender_identity",
+            "status": "could_not_verify",
+            "label_hi": "भेजने वाले की पहचान की पुष्टि नहीं की जा सकती",
+            "label_mr": "पाठवणाऱ्याची ओळख पडताळता आली नाही",
+            "label_en": "Sender identity could not be verified"
+          },
+          {
+            "check": "ai_language_analysis",
+            "status": "could_not_verify",
+            "label_hi": "क्लाउड AI उपलब्ध नहीं था — स्थानीय नियम व मॉडल से जाँच की गई",
+            "label_mr": "क्लाउड AI उपलब्ध नव्हते — स्थानिक नियम व मॉडेलने तपासणी केली",
+            "label_en": "Cloud AI unavailable — analyzed using local model and rules"
+          }
+        ]
+      },
+      "mobile": {
+        "status": 200,
+        "verdict": "dangerous",
+        "risk_score": 1.0,
+        "confidence": 0.99,
+        "signals": [
+          {
+            "name": "blocklist_hit",
+            "weight": 1.0,
+            "detail": "Domain is flagged in the active phishing blocklist registry."
+          }
+        ],
+        "simple_verdict": "Do not open",
+        "simple_reason": "Stop. This is not State Bank of India. Do not open this link.",
+        "explanation": "Critical Risk: This link is a confirmed phishing threat pretending to be State Bank of India (SBI) (Official: sbi.co.in). Identified red flags: Domain is flagged in the active phishing blocklist registry.."
+      }
+    }
+  ],
+  "qr": [
+    {
+      "payload": "upi://pay?pa=merchant@okaxis&pn=Tea&am=50&cu=INR",
+      "status": 200,
+      "verdict": "suspicious",
+      "risk_score": 0.5183,
+      "confidence": 0.65,
+      "signals": [],
+      "simple_verdict": "Be careful",
+      "simple_reason": "This link looks unusual. Ask family before opening it.",
+      "explanation": "Caution advised: This link exhibits suspicious anomalies (e.g. unverified registrar or high-risk domain patterns)."
+    },
+    {
+      "payload": "upi://pay?pa=reward@okaxis&pn=Cashback&am=5000&tn=receive%20cashback",
+      "status": 200,
+      "verdict": "suspicious",
+      "risk_score": 0.5376,
+      "confidence": 0.65,
+      "signals": [],
+      "simple_verdict": "Be careful",
+      "simple_reason": "This link looks unusual. Ask family before opening it.",
+      "explanation": "Caution advised: This link exhibits suspicious anomalies (e.g. unverified registrar or high-risk domain patterns)."
+    },
+    {
+      "payload": "upi://pay?pa=merchant@okaxis&pn=Tea&am=50.00&cu=INR",
+      "status": 200,
+      "verdict": "safe",
+      "risk_score": 0.1487,
+      "confidence": 0.8513,
+      "signals": [
+        {
+          "name": "embedded_credentials_at",
+          "weight": 0.25,
+          "detail": "URL contains '@' symbol, frequently used to mislead browser destination display."
+        }
+      ],
+      "simple_verdict": "No clear red flags found",
+      "simple_reason": "No obvious scam patterns were found. If unexpected, verify through the official app.",
+      "explanation": "No clear red flags were found in the analyzed text or link structure. External sender verification was not confirmed."
+    },
+    {
+      "payload": "WIFI:T:WPA;S:SyntheticNetwork;P:synthetic-password;;",
+      "status": 200,
+      "verdict": "suspicious",
+      "risk_score": 0.4973,
+      "confidence": 0.65,
+      "signals": [],
+      "simple_verdict": "Be careful",
+      "simple_reason": "This link looks unusual. Ask family before opening it.",
+      "explanation": "Caution advised: This link exhibits suspicious anomalies (e.g. unverified registrar or high-risk domain patterns)."
+    }
+  ],
+  "guard": [
+    {
+      "payload": {
+        "payee": "merchant@okaxis",
+        "amount": 50
+      },
+      "status": 200,
+      "allowed": true,
+      "cooling_off_seconds": 0,
+      "reason": "No immediate correlation with known phishing activity or flagged destinations."
+    },
+    {
+      "payload": {
+        "payee": "merchant@okaxis",
+        "amount": 50,
+        "recent_scan_ids": [
+          "not-a-real-scan"
+        ]
+      },
+      "status": 200,
+      "allowed": false,
+      "cooling_off_seconds": 60,
+      "reason": "You recently accessed an unverified or suspicious link. For your security, this transaction is paused for 60 seconds."
+    },
+    {
+      "payload": {
+        "payee": "",
+        "amount": -100
+      },
+      "status": 200,
+      "allowed": true,
+      "cooling_off_seconds": 0,
+      "reason": "No immediate correlation with known phishing activity or flagged destinations."
+    }
+  ],
+  "voice": [
+    {
+      "case": "scam_en",
+      "status": 200,
+      "verdict": "dangerous",
+      "risk_score": 0.88,
+      "confidence": 0.96,
+      "signals": [
+        {
+          "name": "Digital Arrest / Legal Coercion Scam",
+          "weight": 0.5,
+          "detail": "Audio matched Digital Arrest / Legal Coercion Scam: 'do not disconnect'"
+        }
+      ],
+      "explanation": "Dangerous Social Engineering Detected (Digital Arrest / Legal Coercion Scam): The caller is applying intense psychological coercion, false authority, or demanding credentials/remote access. Do not cooperate."
+    },
+    {
+      "case": "benign_en",
+      "status": 200,
+      "verdict": "dangerous",
+      "risk_score": 0.88,
+      "confidence": 0.96,
+      "signals": [
+        {
+          "name": "OTP / Credential Extraction Scam",
+          "weight": 0.5,
+          "detail": "Audio matched OTP / Credential Extraction Scam: 'otp'"
+        }
+      ],
+      "explanation": "Dangerous Social Engineering Detected (OTP / Credential Extraction Scam): The caller is applying intense psychological coercion, false authority, or demanding credentials/remote access. Do not cooperate."
+    },
+    {
+      "case": "scam_hi",
+      "status": 200,
+      "verdict": "suspicious",
+      "risk_score": 0.68,
+      "confidence": 0.96,
+      "signals": [],
+      "explanation": "Suspicious Call Pattern (Suspicious Unsolicited Call): Caller shows suspicious urgency or unverified claims. Exercise extreme caution before sharing any details."
+    },
+    {
+      "case": "scam_mr",
+      "status": 200,
+      "verdict": "dangerous",
+      "risk_score": 0.88,
+      "confidence": 0.96,
+      "signals": [
+        {
+          "name": "OTP / Credential Extraction Scam",
+          "weight": 0.5,
+          "detail": "Audio matched OTP / Credential Extraction Scam: 'otp'"
+        }
+      ],
+      "explanation": "Dangerous Social Engineering Detected (OTP / Credential Extraction Scam): The caller is applying intense psychological coercion, false authority, or demanding credentials/remote access. Do not cooperate."
+    }
+  ],
+  "voice_missing": {
+    "status": 400,
+    "detail": {
+      "status": "missing_input",
+      "message": "Provide either an audio file or a call transcript to analyze."
+    }
+  },
+  "voice_empty_file": {
+    "status": 400,
+    "detail": {
+      "status": "empty_audio",
+      "message": "Uploaded audio file is empty. Please upload a valid recording or paste the transcript."
+    }
+  },
+  "voice_unavailable": {
+    "status": 503,
+    "detail": {
+      "status": "transcription_unavailable",
+      "message": "Audio transcription is currently unavailable. Please retry or type/paste what the caller said."
+    }
+  },
+  "missing_sms_copilot": {
+    "status": 200,
+    "response": "I inspected your recent SMS from AD-SBIINB. Verdict: SAFE. This is a legitimate transactional/authentication SMS. Safe to use.",
+    "model_used": null,
+    "tool_used": "tool_inspect_last_sms",
+    "tool_output": {
+      "sender": "AD-SBIINB",
+      "message_preview": "Your SBI OTP is 492019 for transaction of Rs 500 at Amazon. Do not share OTP with anyone.",
+      "verdict": "SAFE",
+      "smishing_risk_score": 0.075,
+      "embedded_urls": [],
+      "threat_indicators": [
+        "🛡️ Genuine anti-fraud disclaimer present: 'Do not share OTP with anyone'."
+      ],
+      "is_legitimate_otp": true,
+      "has_kyc_threat": false,
+      "has_otp_trap": false,
+      "recommendations": [
+        "This is a legitimate transactional/authentication SMS. Safe to use."
+      ]
+    },
+    "voice_verdict": {
+      "hindi": "Jaanch poori hui. Isme koi bhi sandigdh scam pattern nahi mila hai. Surakshit rahein aur digital vigilance banaye rakhein.",
+      "hindi_devanagari": "जाँच पूरी हुई। इसमें कोई भी संदिग्ध स्कैम पैटर्न नहीं मिला है। सुरक्षित रहें और सतर्कता बनाए रखें।",
+      "english": "Scan complete. No suspicious phishing or scam patterns were detected. Stay secure and maintain routine digital vigilance.",
+      "threat_level": "safe",
+      "summary_spoken": "Scan complete. No suspicious phishing or scam patterns were detected. Stay secure and maintain routine digital vigilance.",
+      "title": "Voice Verdict",
+      "detected_brand": "SBI",
+      "action_advice": "Digital suraksha ke liye satark rahein."
+    }
+  },
+  "input_validation": {
+    "blank_web": {
+      "status": 400,
+      "detail": "Please paste a message to check."
+    },
+    "overlong_web": {
+      "status": 413,
+      "detail": "The message is too long to check in full."
+    },
+    "overlong_mobile": {
+      "status": 200,
+      "verdict": "suspicious",
+      "risk_score": 0.4973,
+      "confidence": 0.65,
+      "signals": [],
+      "simple_verdict": "Be careful",
+      "simple_reason": "This link looks unusual. Ask family before opening it.",
+      "explanation": "Caution advised: This link exhibits suspicious anomalies (e.g. unverified registrar or high-risk domain patterns)."
+    },
+    "malformed_url": {
+      "status": 500,
+      "body": "Internal Server Error"
+    },
+    "non_http_url": {
+      "status": 200,
+      "verdict": "safe",
+      "risk_score": 0.0887,
+      "confidence": 0.9113,
+      "signals": [
+        {
+          "name": "phishing_keywords",
+          "weight": 0.1,
+          "detail": "URL contains 1 high-risk credential/verification keywords."
+        }
+      ],
+      "simple_verdict": "No clear red flags found",
+      "simple_reason": "No obvious scam patterns were found. If unexpected, verify through the official app.",
+      "explanation": "No clear red flags were found in the analyzed text or link structure. External sender verification was not confirmed."
+    }
+  },
+  "routes": {
+    "/health": 200,
+    "/app": 200,
+    "/manifest.json": 200,
+    "/sw.js": 200,
+    "/icon.svg": 200,
+    "/v1/metrics": 200,
+    "/v1/check/samples": 200
+  },
+  "report": {
+    "response": {
+      "status": "success",
+      "message": "Report received and added to threat intelligence review.",
+      "report_id": "rep_1"
+    },
+    "before": {
+      "domain": "qa-report.example",
+      "is_blocked": false,
+      "source": null,
+      "report_count": 0
+    },
+    "after": {
+      "domain": "qa-report.example",
+      "is_blocked": false,
+      "source": null,
+      "report_count": 0
+    }
+  },
+  "deep_scan_all_external_checks_unavailable": {
+    "status": 200,
+    "events": [
+      {
+        "step": "trace_redirects",
+        "title": "Tracing Redirect Chain",
+        "status": "running",
+        "detail": "Following HTTP hops up to 8 max..."
+      },
+      {
+        "step": "trace_redirects",
+        "title": "Tracing Redirect Chain",
+        "status": "completed",
+        "detail": "Single direct hop (no obfuscated redirects)"
+      },
+      {
+        "step": "whois",
+        "title": "WHOIS Registration Intelligence",
+        "status": "running",
+        "detail": "Querying registrar records for unavailable.example..."
+      },
+      {
+        "step": "whois",
+        "title": "WHOIS Registration Intelligence",
+        "status": "completed",
+        "detail": "Domain age established (> 365 days)"
+      },
+      {
+        "step": "ssl",
+        "title": "SSL Certificate Audit",
+        "status": "running",
+        "detail": "Inspecting TLS certificate for unavailable.example..."
+      },
+      {
+        "step": "ssl",
+        "title": "SSL Certificate Audit",
+        "status": "completed",
+        "detail": "Untrusted / invalid certificate (Connection timed out)"
+      },
+      {
+        "step": "static_fetch",
+        "title": "Static Page Form & Credential Harvest Audit",
+        "status": "running",
+        "detail": "Analyzing HTML structure for password/card inputs..."
+      },
+      {
+        "step": "static_fetch",
+        "title": "Static Page Form & Credential Harvest Audit",
+        "status": "completed",
+        "detail": "No direct password capture forms found"
+      },
+      {
+        "step": "brand_match",
+        "title": "Brand Impersonation & Typosquat Check",
+        "status": "running",
+        "detail": "Cross-referencing domain against 100+ trusted financial brands..."
+      },
+      {
+        "step": "brand_match",
+        "title": "Brand Impersonation & Typosquat Check",
+        "status": "completed",
+        "detail": "No unauthorized brand impersonation detected"
+      },
+      {
+        "step": "blocklist",
+        "title": "Threat Intelligence Registry",
+        "status": "running",
+        "detail": "Searching community and model blocklist caches..."
+      },
+      {
+        "step": "blocklist",
+        "title": "Threat Intelligence Registry",
+        "status": "completed",
+        "detail": "No active blocklist matches"
+      },
+      {
+        "step": "synthesis",
+        "title": "Synthesizing Investigator Report",
+        "status": "running",
+        "detail": "Generating final verdict and defense actions..."
+      },
+      {
+        "step": "synthesis",
+        "title": "Synthesizing Investigator Report",
+        "status": "completed",
+        "detail": "Completed assessment: SAFE (Risk: 20%)",
+        "final_report": {
+          "scan_id": "qa-only",
+          "target_url": "https://unavailable.example",
+          "verdict": "safe",
+          "risk_score": 0.2,
+          "confidence": 0.98,
+          "category": "other",
+          "evidence_list": [
+            "SSL certificate issue: Connection timed out"
+          ],
+          "explanation": "Investigator Verdict: Legitimate. Multi-hop inspection, SSL validation, and brand checks confirmed authentic.",
+          "advice": [
+            "Safe to proceed with normal browsing vigilance"
+          ],
+          "redirect_chain": [
+            "https://unavailable.example"
+          ]
+        }
+      }
+    ]
+  }
+}

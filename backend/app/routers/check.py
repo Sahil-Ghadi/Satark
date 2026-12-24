@@ -4,6 +4,8 @@ from pydantic import BaseModel, Field
 
 from app.config import settings
 from app.services.message_check import analyze_hindi_first_message
+from app.services.store import remember_scan
+from app.services.text_features import extract_urls_from_text
 
 router = APIRouter(prefix="/check", tags=["Hindi-First Message Check"])
 
@@ -52,6 +54,7 @@ class MessageCheckResponse(BaseModel):
     risk_score: float
     detected_language: str
     pii_redacted: bool
+    redacted_text: str = ""
     requested_action_hi: str
     requested_action_mr: str
     requested_action_en: str
@@ -142,4 +145,6 @@ async def check_message(payload: MessageCheckRequest):
         sender=payload.sender,
         lang=payload.lang,
     )
+    urls = extract_urls_from_text(cleaned)
+    remember_scan(result["scan_id"], result["verdict"], urls[0] if urls else None)
     return MessageCheckResponse(**result)

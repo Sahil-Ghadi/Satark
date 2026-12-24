@@ -4,6 +4,7 @@ from urllib.parse import urlparse
 from bs4 import BeautifulSoup
 import httpx
 import tldextract
+from starlette.concurrency import run_in_threadpool
 
 from app.config import settings
 from app.services.blocklist import is_domain_blocklisted
@@ -36,26 +37,34 @@ async def tool_whois_lookup(domain: str) -> Dict[str, Any]:
         "is_idn": "xn--" in clean_domain.lower(),
         "tld": extracted.suffix,
         "age_days": age,
-        "estimated_age_days": age if age is not None else 365,
+        "estimated_age_days": age,
     }
 
 
 async def tool_fetch_page_static(url: str) -> Dict[str, Any]:
     """Safely fetches static HTML (max 1MB, 5s timeout, no JS, SSRF guarded) and parses security indicators."""
     parsed = urlparse(url)
-    if parsed.scheme not in ("http", "https"):
+    if parsed.scheme not in ("http", "https") or parsed.username is not None:
         return {"error": "Invalid scheme; only HTTP/HTTPS allowed"}
-    if not parsed.hostname or is_ssrf_risk(parsed.hostname):
+    if not parsed.hostname or await run_in_threadpool(is_ssrf_risk, parsed.hostname):
         return {"error": "SSRF guard blocked destination"}
 
     try:
         async with httpx.AsyncClient(
             follow_redirects=False,
             timeout=httpx.Timeout(2.0, connect=1.0),
-            headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) PhishGuard-Investigator/1.0"},
+            headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Satark-Investigator/1.0"},
         ) as client:
-            resp = await client.get(url)
-            content = resp.text[: settings.STATIC_FETCH_MAX_SIZE_BYTES]
+            async with client.stream("GET", url) as resp:
+                resp.raise_for_status()
+                chunks = []
+                size = 0
+                async for chunk in resp.aiter_bytes():
+                    size += len(chunk)
+                    if size > settings.STATIC_FETCH_MAX_SIZE_BYTES:
+                        return {"error": "Page exceeds the inspection size limit"}
+                    chunks.append(chunk)
+                content = b"".join(chunks).decode("utf-8", errors="replace")
 
             soup = BeautifulSoup(content, "html.parser")
             title = soup.title.string.strip() if soup.title and soup.title.string else ""

@@ -1,15 +1,18 @@
 import base64
 import logging
 import uuid
+import re
 from typing import List, Optional
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 import httpx
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from app.config import settings
 from app.models.schemas import HighlightItem, SignalItem, VerdictEnum
 from app.services.fusion import predict_text_probability
 from app.services.text_features import extract_text_highlights
+from app.services.message_check import analyze_hindi_first_message, CREDENTIAL, SHARE, SAME_CLAUSE
+from app.services.store import remember_scan
 
 logger = logging.getLogger("phishguard.voice")
 
@@ -44,6 +47,7 @@ class VoiceAnalyzeResponse(BaseModel):
     advice: List[str]
     manipulation_radar: ManipulationRadar
     scam_type: str
+    message_check: dict = Field(default_factory=dict)
 
 
 # Comprehensive real-world fraud playbooks (Digital Arrest, Utility Disconnection, AnyDesk, Job Task, Emergency)
@@ -152,7 +156,9 @@ VISHING_PLAYBOOKS = {
 def analyze_transcript_vishing(transcript: str) -> VoiceAnalyzeResponse:
     """Analyzes transcript for social engineering coercion, intimidation tactics, and intent patterns."""
     scan_id = f"voice_{uuid.uuid4().hex[:10]}"
-    lower = transcript.lower()
+    clauses = re.split(r"[.!?।\n]|\bbut\b|लेकिन|पण", transcript.lower())
+    protective = re.compile(r"(?:never|do not|don't|does not).{0,30}(?:ask|share|disclose)|(?:शेयर|शेअर|साझा).{0,15}(?:न करें|मत करें|करू नका)")
+    lower = " ".join(c for c in clauses if not protective.search(c))
 
     detected_intents: List[VoiceIntent] = []
     signals: List[SignalItem] = []
@@ -168,6 +174,8 @@ def analyze_transcript_vishing(transcript: str) -> VoiceAnalyzeResponse:
     # Scan through playbooks
     for playbook_key, playbook in VISHING_PLAYBOOKS.items():
         matched = [kw for kw in playbook["keywords"] if kw in lower]
+        if playbook_key == "otp_credential_theft" and not re.search(rf"(?:{SHARE}{SAME_CLAUSE}{CREDENTIAL}|{CREDENTIAL}{SAME_CLAUSE}{SHARE})", lower, re.I):
+            matched = []
         if matched:
             confidence = min(0.99, 0.70 + len(matched) * 0.08)
             detected_intents.append(
@@ -217,7 +225,7 @@ def analyze_transcript_vishing(transcript: str) -> VoiceAnalyzeResponse:
         for i in detected_intents
     )
 
-    if has_critical or len(detected_intents) >= 2 or ml_prob >= 0.70:
+    if has_critical or len(detected_intents) >= 2:
         risk_score = max(0.88, ml_prob)
         verdict = VerdictEnum.DANGEROUS
         primary_scam = scam_types_found[0] if scam_types_found else "High-Risk Vishing Attack"
@@ -225,7 +233,7 @@ def analyze_transcript_vishing(transcript: str) -> VoiceAnalyzeResponse:
             f"Dangerous Social Engineering Detected ({primary_scam}): The caller is applying intense psychological "
             f"coercion, false authority, or demanding credentials/remote access. Do not cooperate."
         )
-    elif len(detected_intents) == 1 or ml_prob >= 0.45:
+    elif len(detected_intents) == 1:
         risk_score = max(0.68, ml_prob)
         verdict = VerdictEnum.SUSPICIOUS
         primary_scam = scam_types_found[0] if scam_types_found else "Suspicious Unsolicited Call"
@@ -237,7 +245,7 @@ def analyze_transcript_vishing(transcript: str) -> VoiceAnalyzeResponse:
         risk_score = min(0.18, ml_prob)
         verdict = VerdictEnum.SAFE
         primary_scam = "No Known Fraud Playbook"
-        explanation = "Safe Call Pattern: Conversation does not contain high-risk coercion, credential traps, or authority intimidation triggers."
+        explanation = "No clear red flags found in the transcript. Caller identity and missing audio could not be verified."
         combined_advice = [
             "No immediate red flags detected.",
             "Continue exercising routine vigilance with unfamiliar numbers."
@@ -251,7 +259,7 @@ def analyze_transcript_vishing(transcript: str) -> VoiceAnalyzeResponse:
         transcript=transcript,
         verdict=verdict,
         risk_score=round(risk_score, 4),
-        confidence=0.96,
+        confidence=0.65,
         detected_intents=detected_intents,
         signals=signals,
         highlights=highlights,
@@ -292,13 +300,13 @@ async def transcribe_audio_with_gemini(audio_bytes: bytes, mime_type: str = "aud
             f"{settings.GEMINI_MODEL}:generateContent"
         )
         async with httpx.AsyncClient(timeout=10.0) as client:
-            resp = await client.post(gemini_url, params={"key": settings.GEMINI_API_KEY}, json=payload)
+            resp = await client.post(gemini_url, headers={"x-goog-api-key": settings.GEMINI_API_KEY}, json=payload)
             if resp.status_code == 200:
                 data = resp.json()
                 text = data["candidates"][0]["content"]["parts"][0]["text"]
                 return text.strip()
     except Exception as e:
-        logger.warning("Gemini audio transcription fallback: %s", e)
+        logger.warning("Gemini audio transcription unavailable: %s", type(e).__name__)
     return None
 
 
@@ -306,17 +314,22 @@ async def transcribe_audio_with_gemini(audio_bytes: bytes, mime_type: str = "aud
 async def analyze_voice(
     file: Optional[UploadFile] = File(None),
     transcript: Optional[str] = Form(None),
+    lang: str = Form("hi"),
 ):
     """Analyzes call recording audio file or live transcript for fraud intent, coercion, and vishing playbooks.
     Never fabricates a transcript when audio transcription is unavailable or input is missing.
     """
     # 1. Direct transcript provided (from live on-device speech-to-text or pasted text)
     if transcript and transcript.strip():
-        return analyze_transcript_vishing(transcript.strip())
+        if len(transcript) > settings.MAX_MESSAGE_CHARS:
+            raise HTTPException(413, "Transcript is too long to check in full.")
+        return await inspect_transcript(transcript.strip(), lang)
 
     # 2. Audio file uploaded (.mp3, .wav, .m4a)
     if file:
-        content = await file.read()
+        content = await file.read(15 * 1024 * 1024 + 1)
+        if len(content) > 15 * 1024 * 1024:
+            raise HTTPException(413, "Audio is limited to 15 MB. Upload a shorter excerpt.")
         if not content:
             raise HTTPException(
                 status_code=400,
@@ -326,11 +339,15 @@ async def analyze_voice(
                 },
             )
         mime_type = file.content_type or "audio/mpeg"
+        if not mime_type.startswith("audio/"):
+            raise HTTPException(415, "Choose an audio recording (MP3, WAV, M4A or OGG).")
 
         if settings.GEMINI_API_KEY:
             transcribed = await transcribe_audio_with_gemini(content, mime_type=mime_type)
             if transcribed and len(transcribed.strip()) > 3:
-                return analyze_transcript_vishing(transcribed.strip())
+                if len(transcribed) > settings.MAX_MESSAGE_CHARS:
+                    raise HTTPException(413, "Transcription is too long to check in full. Upload a shorter excerpt.")
+                return await inspect_transcript(transcribed.strip(), lang)
 
         raise HTTPException(
             status_code=503,
@@ -348,4 +365,29 @@ async def analyze_voice(
             "message": "Provide either an audio file or a call transcript to analyze.",
         },
     )
+
+
+async def inspect_transcript(transcript, lang):
+    result = analyze_transcript_vishing(transcript)
+    grounded = await analyze_hindi_first_message(transcript, lang=lang)
+    # Keep proven voice-specific intent findings, without exposing a second conflicting verdict.
+    if result.verdict == VerdictEnum.DANGEROUS and grounded["verdict"] != "dangerous":
+        grounded["verdict"] = "dangerous"
+        grounded["verdict_code"] = "high_risk"
+        grounded["risk_score"] = max(grounded["risk_score"], result.risk_score)
+        for code, label in {"en":"High risk — verify the caller independently", "hi":"खतरा — कॉल करने वाले की स्वतंत्र जाँच करें", "mr":"धोका — कॉल करणाऱ्याची स्वतंत्र पडताळणी करा"}.items():
+            grounded[f"verdict_{code}"] = label
+            grounded[f"observed_reason_{code}"] = label
+            step = {"en":"Do not share credentials or send money. Verify the caller independently.",
+                    "hi":"गुप्त जानकारी या पैसे न दें। कॉलर की स्वतंत्र जाँच करें।",
+                    "mr":"गुप्त माहिती किंवा पैसे देऊ नका. कॉलरची स्वतंत्र पडताळणी करा."}[code]
+            grounded[f"one_next_step_{code}"] = step
+            grounded[f"family_summary_{code}"] = f"Satark\n{label}\n{step}"
+            grounded[{"en":"spoken_english","hi":"spoken_hindi","mr":"spoken_marathi"}[code]] = f"{label}. {step}"
+    result.verdict = VerdictEnum(grounded["verdict"])
+    result.risk_score = grounded["risk_score"]
+    result.message_check = grounded
+    remember_scan(grounded["scan_id"], grounded["verdict"])
+    result.scan_id = grounded["scan_id"]
+    return result
 

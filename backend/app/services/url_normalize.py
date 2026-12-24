@@ -16,8 +16,14 @@ def registered_domain_of(url: str) -> str:
     """Extracts registered domain (e.g. sbi-kyc-pan-update.com)."""
     if not url:
         return ""
-    extracted = extract_domain_parts(url)
-    return f"{extracted.domain}.{extracted.suffix}" if extracted.suffix else extracted.domain
+    try:
+        extracted = extract_domain_parts(url)
+        if extracted.suffix:
+            return f"{extracted.domain}.{extracted.suffix}"
+        parsed = urllib.parse.urlparse(url if "://" in url else "https://" + url)
+        return parsed.hostname or extracted.domain
+    except ValueError:
+        return ""
 
 
 def is_shortener_host(url: str) -> bool:

@@ -180,7 +180,7 @@ async def explain_verdict(
     # 4. Build prompt
     signals_summary = [f"{s.name}: {s.detail}" for s in signals]
     prompt = f"""
-You are PhishGuard, a cybersecurity defense assistant. Explain why this input received the following verdict in a calm, concise, and non-alarmist manner.
+You are Satark, a cybersecurity defense assistant. Explain why this input received the following verdict in a calm, concise, and non-alarmist manner.
 Language requested: {lang} (if 'hi', respond in clear Hindi; if 'en', respond in concise English).
 
 Verdict: {verdict.value} (Risk Score: {risk_score:.2f})
@@ -206,7 +206,7 @@ Respond with JSON adhering to this schema:
         async with httpx.AsyncClient(timeout=settings.GEMINI_TIMEOUT_SECONDS) as client:
             resp = await client.post(
                 _gemini_rest_url(),
-                params={"key": settings.GEMINI_API_KEY},
+                headers={"x-goog-api-key": settings.GEMINI_API_KEY},
                 json=payload,
             )
             resp.raise_for_status()

@@ -13,6 +13,7 @@ from pydantic import BaseModel, Field
 from app.config import settings
 from app.services.domain_intel import inspect_ssl, trace_redirects
 from app.services.fusion import predict_text_probability
+from app.services.url_normalize import extract_domain_parts
 from app.services.text_features import extract_urls_from_text
 
 logger = logging.getLogger("phishguard.langchain_tools")
@@ -35,11 +36,14 @@ async def tool_expand_and_trace_url(url: str) -> str:
         clean_url = "https://" + clean_url
 
     try:
-        chain, final_url = await trace_redirects(clean_url, max_hops=settings.MAX_REDIRECT_HOPS)
+        traced = await trace_redirects(clean_url, max_hops=settings.MAX_REDIRECT_HOPS)
+        chain, final_url = traced
+        if not getattr(traced, "checked", False):
+            return json.dumps({"status":"could_not_verify","summary":"The website could not be reached; redirects are unverified."})
         hop_count = len(chain)
 
-        initial_domain = tldextract.extract(clean_url).registered_domain
-        final_domain = tldextract.extract(final_url).registered_domain
+        initial_domain = extract_domain_parts(clean_url).registered_domain
+        final_domain = extract_domain_parts(final_url).registered_domain
         domain_changed = bool(initial_domain and final_domain and initial_domain.lower() != final_domain.lower())
 
         is_suspicious_chain = hop_count > 2 or domain_changed
@@ -84,11 +88,12 @@ async def tool_domain_intel_audit(domain: str) -> str:
     if "/" in clean_input:
         clean_input = clean_input.split("/")[0]
 
-    extracted = tldextract.extract(clean_input)
+    extracted = extract_domain_parts(clean_input)
     reg_domain = f"{extracted.domain}.{extracted.suffix}" if extracted.suffix else clean_input
 
     # 1. SSL Inspection
-    ssl_info = inspect_ssl(clean_input)
+    from starlette.concurrency import run_in_threadpool
+    ssl_info = await run_in_threadpool(inspect_ssl, clean_input)
 
     # 2. RDAP Age & Registration Check (follow redirects so rdap.org routes to registrar)
     age_days: Optional[int] = None
@@ -131,7 +136,7 @@ async def tool_domain_intel_audit(domain: str) -> str:
     elif age_days is not None:
         findings.append(f"Domain has been active for {age_days} days (registered on {created_date_str}).")
     else:
-        findings.append("Registration timestamp was redacted or unlisted via public RDAP.")
+        findings.append("Registration age could not be verified.")
 
     if not is_ssl_valid:
         findings.append(f"SSL certificate issue: {ssl_info.get('reason', 'Untrusted / invalid certificate')}.")
@@ -168,146 +173,18 @@ class InspectLastSmsInput(BaseModel):
     )
 
 
-def _evaluate_single_sms(text: str, sender_str: str) -> Dict[str, Any]:
-    """Forensically analyzes an SMS message, accurately separating legitimate transactional OTPs from smishing traps."""
-    lower = text.lower()
-    embedded_urls = extract_urls_from_text(text)
-
-    # 1. Anti-phishing safety markers (Standard genuine bank disclosures)
-    has_anti_share_warning = any(w in lower for w in [
-        "do not share",
-        "never share",
-        "do not disclose",
-        "keep it secret",
-        "valid for",
-        "not you?",
-        "if you did not request",
-        "bank never calls",
-        "bank never asks",
-    ])
-
-    has_transaction_markers = any(w in lower for w in [
-        "debited by",
-        "credited by",
-        "spent at",
-        "txn of rs",
-        "txn of inr",
-        "a/c ending",
-        "acct ending",
-        "card ending",
-        "avl bal",
-        "available balance",
-    ])
-
-    # Standard Indian TRAI / Global Alpha-numeric carrier sender check (e.g. VK-HDFCBK, AX-SBIINB)
-    is_official_alpha_sender = bool(re.match(r"^[A-Za-z]{2}-[A-Za-z0-9]{4,8}$", sender_str.strip()))
-
-    # 2. Malicious Smishing Attack Markers
-    has_kyc_threat = any(k in lower for k in [
-        "deactivated",
-        "blocked",
-        "suspended",
-        "pan kyc",
-        "kyc incomplete",
-        "update aadhaar",
-        "account closed",
-        "stop service",
-        "electricity disconnected",
-    ])
-
-    # Traps where attacker actively asks victim to SEND or SHARE the OTP with someone
-    has_active_otp_theft = any(k in lower for k in [
-        "share this otp with",
-        "tell the executive",
-        "send otp to",
-        "call executive and provide",
-        "reply with otp",
-        "forward this otp",
-    ])
-
-    has_lottery_lure = any(k in lower for k in [
-        "won lottery",
-        "kbc lucky draw",
-        "prize money",
-        "congratulations you won",
-        "claim 25,00,000",
-        "cashback reward of rs",
-    ])
-
-    has_remote_takeover = any(k in lower for k in [
-        "anydesk",
-        "teamviewer",
-        "quicksupport",
-        "rustdesk",
-    ])
-
-    # 3. Model NLP smishing prediction
-    raw_prob = float(predict_text_probability(text))
-
-    # Adjust model score if clear legitimate transactional markers exist with NO scam links
-    if (has_anti_share_warning or has_transaction_markers or is_official_alpha_sender) and not embedded_urls and not has_kyc_threat and not has_active_otp_theft:
-        # Legitimate bank OTP / alert: force safe score
-        adjusted_prob = min(raw_prob * 0.15, 0.08)
-    elif has_kyc_threat and embedded_urls:
-        adjusted_prob = max(raw_prob, 0.88)
-    elif has_active_otp_theft or has_lottery_lure or has_remote_takeover:
-        adjusted_prob = max(raw_prob, 0.92)
-    else:
-        adjusted_prob = raw_prob
-
-    # 4. Final Verdict determination
-    is_critical_smish = (
-        adjusted_prob >= 0.70
-        or (has_kyc_threat and len(embedded_urls) > 0)
-        or has_active_otp_theft
-        or has_lottery_lure
-        or has_remote_takeover
-    )
-
-    if is_critical_smish:
-        verdict = "DANGEROUS"
-    elif adjusted_prob >= 0.35 or (embedded_urls and not is_official_alpha_sender):
-        verdict = "SUSPICIOUS"
-    else:
-        verdict = "SAFE"
-
-    # 5. Explanatory threat indicators
-    reasons = []
-    if has_active_otp_theft:
-        reasons.append("🚨 Active OTP theft attempt: Message demands you share or send your OTP code.")
-    if has_kyc_threat:
-        reasons.append("⚠️ Coercive threat: Claims account will be deactivated/blocked unless urgent action is taken.")
-    if has_lottery_lure:
-        reasons.append("🎁 Fake lottery/prize scam lure detected.")
-    if has_remote_takeover:
-        reasons.append("🛑 Remote device access trap (AnyDesk/TeamViewer takeover request).")
-    if embedded_urls:
-        reasons.append(f"🔗 Contains embedded link: {', '.join(embedded_urls)}")
-    if has_anti_share_warning:
-        reasons.append("🛡️ Genuine anti-fraud disclaimer present: 'Do not share OTP with anyone'.")
-
-    recommendations = []
-    if verdict == "DANGEROUS":
-        recommendations.append("DO NOT click any link in this message.")
-        recommendations.append("NEVER share your OTP, PIN, or password with any caller or website.")
-        recommendations.append("Banks never threaten account suspension over SMS asking you to click third-party links.")
-    elif verdict == "SUSPICIOUS":
-        recommendations.append("Verify directly with official bank customer support before taking any action.")
-    else:
-        recommendations.append("This is a legitimate transactional/authentication SMS. Safe to use.")
-
-    return {
-        "sender": sender_str,
-        "message_preview": text[:120] + ("..." if len(text) > 120 else ""),
-        "verdict": verdict,
-        "smishing_risk_score": round(adjusted_prob, 3),
-        "embedded_urls": embedded_urls,
-        "threat_indicators": reasons,
-        "is_legitimate_otp": (has_anti_share_warning or is_official_alpha_sender) and verdict == "SAFE",
-        "has_kyc_threat": has_kyc_threat,
-        "has_otp_trap": has_active_otp_theft,
-        "recommendations": recommendations,
-    }
+async def _evaluate_single_sms(text: str, sender_str: str) -> Dict[str, Any]:
+    from app.services.message_check import analyze_hindi_first_message
+    from app.services.redact import redact_pii
+    data = await analyze_hindi_first_message(text[:settings.MAX_MESSAGE_CHARS], sender_str, "en")
+    tags = {e["tag"] for e in data["text_evidence"]}
+    return {"sender":redact_pii(sender_str),"message_preview":data["redacted_text"][:120],
+            "verdict":data["verdict"].upper(),"smishing_risk_score":data["risk_score"],
+            "embedded_urls":data["defanged_domains"],
+            "threat_indicators":[e["label_en"] for e in data["text_evidence"]],
+            "is_legitimate_otp":False,"sender_verified":False,
+            "has_kyc_threat":"bank_kyc" in tags,"has_otp_trap":"credential_request" in tags,
+            "recommendations":[data["one_next_step_en"]]}
 
 
 @tool("tool_inspect_last_sms", args_schema=InspectLastSmsInput)
@@ -325,7 +202,7 @@ async def tool_inspect_last_sms(
 
     text = sms_body.strip()
     sender_str = sender.strip() if sender else "Unknown Sender"
-    eval_result = _evaluate_single_sms(text, sender_str)
+    eval_result = await _evaluate_single_sms(text, sender_str)
     return json.dumps(eval_result, indent=2)
 
 
@@ -366,7 +243,7 @@ async def tool_list_recent_sms(
         sender = str(item.get("sender", "Unknown")).strip()
         if not body:
             continue
-        ev = _evaluate_single_sms(body, sender)
+        ev = await _evaluate_single_sms(body, sender)
         if ev["verdict"] == "DANGEROUS":
             dangerous_count += 1
         elif ev["verdict"] == "SAFE":
@@ -427,7 +304,7 @@ async def tool_list_all_sms(
         sender = str(item.get("sender", "Unknown")).strip()
         if not body:
             continue
-        ev = _evaluate_single_sms(body, sender)
+        ev = await _evaluate_single_sms(body, sender)
         if ev["verdict"] == "DANGEROUS":
             dangerous_count += 1
         elif ev["verdict"] == "SUSPICIOUS":
@@ -470,7 +347,7 @@ async def tool_explain_security_verdict(target: str) -> str:
     is_url = "http://" in clean_target or "https://" in clean_target or "." in clean_target and len(clean_target) < 100
 
     if is_url:
-        domain = tldextract.extract(clean_target).registered_domain or clean_target
+        domain = extract_domain_parts(clean_target).registered_domain or clean_target
         ssl_info = inspect_ssl(domain)
         explanation = {
             "target": clean_target,
@@ -488,7 +365,7 @@ async def tool_explain_security_verdict(target: str) -> str:
         }
     else:
         # SMS or Message text
-        ev = _evaluate_single_sms(clean_target, "Message Text")
+        ev = await _evaluate_single_sms(clean_target, "Message Text")
         explanation = {
             "target": clean_target[:120] + "...",
             "type": "SMS / Text Analysis",
@@ -507,7 +384,7 @@ async def tool_explain_security_verdict(target: str) -> str:
 
 
 # List of all active LangChain tools ready for Agent binding
-PHISHGUARD_LANGCHAIN_TOOLS = [
+SATARK_LANGCHAIN_TOOLS = [
     tool_expand_and_trace_url,
     tool_domain_intel_audit,
     tool_inspect_last_sms,

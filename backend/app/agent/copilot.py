@@ -110,7 +110,7 @@ AGENT_TOOL_DECLARATIONS = [
     }
 ]
 
-SYSTEM_PROMPT = """You are PhishGuard Copilot, an elite cybersecurity assistant specializing in phishing, smishing, and financial fraud defense.
+SYSTEM_PROMPT = """You are Satark Copilot, an elite cybersecurity assistant specializing in phishing, smishing, and financial fraud defense.
 You have access to 6 real-time investigative security tools:
 1. `tool_expand_and_trace_url`: Expands shortened links (bit.ly, tinyurl) and traces redirect hops safely.
 2. `tool_domain_intel_audit`: Queries WHOIS/RDAP to inspect domain age (flagging <30-day disposable domains) and SSL certificates.
@@ -149,16 +149,18 @@ async def execute_tool(tool_name: str, arguments: Dict[str, Any], device_context
             domain = arguments.get("domain", "")
             return await tool_domain_intel_audit.ainvoke({"domain": domain})
         elif tool_name == "tool_inspect_last_sms":
-            if not arguments.get("sms_body") and ctx.get("last_sms_body"):
+            if not ctx.get("last_sms_body"):
+                return json.dumps({"status":"awaiting_device_sms","message":"No selected SMS was supplied. Ask the user to use the Check screen."})
+            if ctx.get("last_sms_body"):
                 arguments["sms_body"] = ctx.get("last_sms_body")
                 arguments["sender"] = ctx.get("last_sms_sender")
             return await tool_inspect_last_sms.ainvoke(arguments)
         elif tool_name == "tool_list_all_sms":
-            sms_list = arguments.get("sms_list") or ctx.get("recent_sms_list") or []
+            sms_list = ctx.get("recent_sms_list") or []
             count = arguments.get("count", 30)
             return await tool_list_all_sms.ainvoke({"sms_list": sms_list, "count": count})
         elif tool_name == "tool_list_recent_sms":
-            sms_list = arguments.get("sms_list") or ctx.get("recent_sms_list") or []
+            sms_list = ctx.get("recent_sms_list") or []
             return await tool_list_recent_sms.ainvoke({"sms_list": sms_list, "count": arguments.get("count", 5)})
         elif tool_name == "tool_explain_security_verdict":
             target = arguments.get("target") or ctx.get("last_sms_body") or arguments.get("url") or ""
@@ -173,6 +175,7 @@ async def execute_tool(tool_name: str, arguments: Dict[str, Any], device_context
 async def _process_copilot_core(
     clean_query: str,
     device_ctx: Dict[str, Any],
+    preferred_lang: str = "en",
 ) -> Dict[str, Any]:
     """Inner core LLM orchestrator evaluating tools and online Gemini candidate models."""
     last_sms_body = device_ctx.get("last_sms_body")
@@ -182,7 +185,7 @@ async def _process_copilot_core(
     if not api_key:
         return await _fallback_rule_based_agent(clean_query, device_ctx)
 
-    user_prompt = redact_pii(clean_query)
+    user_prompt = "Reply in " + {"hi":"Hindi (Devanagari)","mr":"Marathi (Devanagari)"}.get(preferred_lang,"English") + ". Clearly distinguish unavailable checks from observations.\n" + redact_pii(clean_query)
     if last_sms_body:
         redacted_sms = redact_pii(str(last_sms_body))[:500]
         redacted_sender = redact_pii(str(last_sms_sender or "Unknown"))[:64]
@@ -211,13 +214,13 @@ async def _process_copilot_core(
 
     # Iterate through user's active quota models with intelligent resilience
     for model_name in CANDIDATE_GEMINI_MODELS:
-        gemini_endpoint = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={api_key}"
+        gemini_endpoint = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent"
         timeout_sec = 2.5 if model_name in ("gemini-helium", "gemini-4-neon") else 8.0
 
         try:
             async with httpx.AsyncClient(timeout=timeout_sec) as client:
                 try:
-                    resp = await client.post(gemini_endpoint, json=payload)
+                    resp = await client.post(gemini_endpoint, headers={"x-goog-api-key":api_key}, json=payload)
                 except (httpx.TimeoutException, httpx.RequestError) as te:
                     logger.warning("Gemini model %s timed out or network error (%s). Trying next candidate.", model_name, te)
                     continue
@@ -293,7 +296,7 @@ async def _process_copilot_core(
                 }
 
                 try:
-                    resp2 = await client.post(gemini_endpoint, json=followup_payload)
+                    resp2 = await client.post(gemini_endpoint, headers={"x-goog-api-key":api_key}, json=followup_payload)
                     if resp2.status_code == 200:
                         data2 = resp2.json()
                         final_parts = data2.get("candidates", [{}])[0].get("content", {}).get("parts", [])
@@ -334,7 +337,11 @@ async def process_copilot_command(
     clean_query = query.strip()
     device_ctx = device_context or {}
 
-    raw_res = await _process_copilot_core(clean_query, device_ctx)
+    if not device_ctx.get("last_sms_body") and any(k in clean_query.lower() for k in ("last sms", "latest sms", "my sms", "मेरा sms", "माझा sms", "पिछला संदेश")):
+        message = {"hi":"पहले संदेश चुनें या पेस्ट करें। कोई SMS नहीं दिया गया, इसलिए उसकी जाँच नहीं हुई है।", "mr":"आधी संदेश निवडा किंवा पेस्ट करा. कोणताही SMS दिलेला नसल्याने तपासणी झालेली नाही."}.get(preferred_lang,"Please select or paste a message first. No device SMS was provided, so none was inspected.")
+        return {"query":clean_query,"response":message,"tool_used":None,"tool_output":None,"model_used":None,
+                "voice_verdict":generate_vernacular_voice_verdict(clean_query,message,preferred_lang=preferred_lang)}
+    raw_res = await _process_copilot_core(clean_query, device_ctx, preferred_lang)
 
     # Attach Vernacular Audio Warning (Voice Verdict in Hindi / English)
     raw_res["voice_verdict"] = generate_vernacular_voice_verdict(
@@ -423,8 +430,14 @@ async def _fallback_rule_based_agent(
 
     # Case C: Analyze last SMS or phish detection
     elif any(k in lower for k in ["sms", "message", "text", "smishing", "phishing message", "did i just receive"]):
-        body = last_sms_body or "Your SBI OTP is 492019 for transaction of Rs 500 at Amazon. Do not share OTP with anyone."
-        sender = last_sms_sender or "AD-SBIINB"
+        if not last_sms_body:
+            return {
+                "query": query,
+                "response": "Please select or paste a message first. No device SMS was provided, so I have not inspected one.",
+                "tool_used": None, "tool_output": None, "model_used": None,
+            }
+        body = last_sms_body
+        sender = last_sms_sender or "Unknown (not verified)"
         output_str = await tool_inspect_last_sms.ainvoke({
             "sms_body": body,
             "sender": sender,
@@ -440,7 +453,9 @@ async def _fallback_rule_based_agent(
 
     # Case D: Expand & trace URL redirect chain
     elif any(k in lower for k in ["expand", "trace", "where does", "link go", "shortener", "bit.ly", "tinyurl", "unshorten", "redirect"]):
-        extracted_url = _extract_url_from_query(query) or "https://bit.ly/3xyz"
+        extracted_url = _extract_url_from_query(query)
+        if not extracted_url:
+            return {"query":query,"response":"Please paste the exact website address to inspect.","tool_used":None}
         output_str = await tool_expand_and_trace_url.ainvoke({"url": extracted_url})
         output = json.loads(output_str)
         return {
@@ -452,7 +467,9 @@ async def _fallback_rule_based_agent(
 
     # Case E: Domain WHOIS & SSL Intelligence
     elif any(k in lower for k in ["whois", "domain", "who owns", "created", "registered", "ssl", "certificate", "audit domain"]):
-        extracted_domain = _extract_domain_from_query(query) or "google.com"
+        extracted_domain = _extract_domain_from_query(query)
+        if not extracted_domain:
+            return {"query":query,"response":"Please provide a domain to inspect.","tool_used":None}
         output_str = await tool_domain_intel_audit.ainvoke({"domain": extracted_domain})
         output = json.loads(output_str)
         return {
@@ -489,187 +506,36 @@ async def _fallback_rule_based_agent(
         # Friendly fallback answering general question
         return {
             "query": query,
-            "response": "I am your PhishGuard Copilot. You can ask me to: (1) 'Analyze my last SMS', (2) 'Where does this bit.ly link go?', (3) 'Who owns this domain?', (4) 'List my recent SMS messages', or (5) 'Why is this harmful or safe?'",
+            "response": "I am your Satark Copilot. You can ask me to: (1) 'Analyze my last SMS', (2) 'Where does this bit.ly link go?', (3) 'Who owns this domain?', (4) 'List my recent SMS messages', or (5) 'Why is this harmful or safe?'",
             "tool_used": None,
             "tool_output": None,
         }
 
 
-def generate_vernacular_voice_verdict(
-    query: str,
-    response_text: str,
-    tool_used: Optional[str] = None,
-    tool_output: Optional[Dict[str, Any]] = None,
-    device_context: Optional[Dict[str, Any]] = None,
-    preferred_lang: str = "en",
-) -> Dict[str, Any]:
-    """Generates an intuitive, jargon-free Vernacular Audio Warning in Hindi/Hinglish and English.
-    
-    Aimed specifically at non-tech-savvy users and elderly family members who fall for bank scams
-    when confronted with technical jargon like 'entropy', 'heuristics', or 'SSL certificates'.
-    """
-    ctx = device_context or {}
-    last_sms_body = ctx.get("last_sms_body") or ""
-    last_sms_sender = ctx.get("last_sms_sender") or ""
-
-    combined = f"{query} {response_text} {last_sms_body} {last_sms_sender}".lower()
-
-    # 1. Determine threat level
-    threat_level = "info"
-    if tool_output and isinstance(tool_output, dict):
-        v = str(tool_output.get("verdict", "")).upper()
-        if "DANGEROUS" in v:
-            threat_level = "dangerous"
-        elif "SUSPICIOUS" in v:
-            threat_level = "suspicious"
-        elif "SAFE" in v:
-            threat_level = "safe"
-        elif tool_output.get("is_suspicious_obfuscation") or tool_output.get("is_disposable_domain"):
-            threat_level = "dangerous"
-        elif tool_output.get("dangerous_count", 0) > 0:
-            threat_level = "dangerous"
-        elif tool_output.get("suspicious_count", 0) > 0:
-            threat_level = "suspicious"
-
-    if threat_level == "info":
-        if any(w in combined for w in ["scam", "phish", "fraud", "trap", "fake", "malicious", "nakli", "khatra", "coercion", "stolen", "blocked"]):
-            threat_level = "dangerous"
-        elif any(w in combined for w in ["suspicious", "caution", "unverified", "sandigdh", "warning"]):
-            threat_level = "suspicious"
-        elif any(w in combined for w in ["safe", "legitimate", "genuine", "surakshit", "trusted"]):
-            threat_level = "safe"
-
-    # 2. Extract brand or institution
-    detected_brand = None
-    brand_map = {
-        "sbi": "SBI",
-        "state bank": "SBI",
-        "hdfc": "HDFC Bank",
-        "icici": "ICICI Bank",
-        "axis": "Axis Bank",
-        "pnb": "PNB Bank",
-        "kotak": "Kotak Bank",
-        "paytm": "Paytm",
-        "phonepe": "PhonePe",
-        "gpay": "Google Pay",
-        "google pay": "Google Pay",
-        "netflix": "Netflix",
-        "amazon": "Amazon",
-        "india post": "India Post",
-        "cbi": "CBI / Police",
-        "police": "Cyber Police",
-        "electricity": "Electricity Board",
-        "bijli": "Electricity Board",
+def generate_vernacular_voice_verdict(query, response_text, tool_used=None, tool_output=None, device_context=None, preferred_lang="hi"):
+    output = tool_output or {}
+    observed = str(output.get("verdict", "info")).lower()
+    level = observed if observed in ("safe","suspicious","dangerous") else "info"
+    phrases = {
+        "dangerous": ("Savdhaan! Isme khatre ke sanket mile. OTP ya paise na dein; swatantra jaanch karein.",
+            "सावधान! खतरे के संकेत मिले हैं। OTP या पैसे न दें; स्वतंत्र जाँच करें।",
+            "सावधान! धोक्याचे संकेत आढळले. OTP किंवा पैसे देऊ नका; स्वतंत्र पडताळणी करा.",
+            "Warning: risk indicators were found. Do not share an OTP or send money. Verify independently."),
+        "suspicious": ("Savdhaan! Pehle swatantra jaanch karein.",
+            "सावधान! कार्रवाई से पहले स्वतंत्र जाँच करें।",
+            "सावधान! कृतीपूर्वी स्वतंत्र पडताळणी करा.",
+            "Be careful. Verify independently before acting."),
+        "safe": ("Koi spasht khatra nahi mila. Bhejne wale ki pehchan ki pushti nahi hui.",
+            "कोई स्पष्ट खतरा नहीं मिला। भेजने वाले की पहचान की पुष्टि नहीं हुई।",
+            "स्पष्ट धोका आढळला नाही. पाठवणाऱ्याची ओळख पडताळलेली नाही.",
+            "No clear red flags found. Sender identity has not been verified."),
+        "info": ("Jaanch ke liye sandesh ya link dein.",
+            "जाँच के लिए संदेश या लिंक दें।",
+            "तपासणीसाठी संदेश किंवा लिंक द्या.",
+            "Provide a message or link for an assessment. General advice is not a verified check."),
     }
-    for k, v in brand_map.items():
-        if k in combined:
-            detected_brand = v
-            break
-
-    # 3. Extract domain / target
-    extracted_domain = None
-    if tool_output and isinstance(tool_output, dict):
-        if "domain" in tool_output:
-            extracted_domain = str(tool_output["domain"])
-        elif "final_url" in tool_output:
-            extracted_domain = _extract_domain_from_query(str(tool_output["final_url"]))
-        elif "embedded_urls" in tool_output and tool_output["embedded_urls"]:
-            extracted_domain = _extract_domain_from_query(str(tool_output["embedded_urls"][0]))
-    if not extracted_domain:
-        extracted_domain = _extract_domain_from_query(query) or _extract_domain_from_query(last_sms_body)
-    if not extracted_domain:
-        extracted_domain = "sbi-kyc.top" if (detected_brand == "SBI" and threat_level == "dangerous") else "fake-domain.top"
-
-    # 4. Generate Vernacular Speeches tailored to Scam Category
-    # Category A: Bank KYC / PAN / Account Block
-    if any(w in combined for w in ["kyc", "pan", "pancard", "account blocked", "account freeze", "debit card block", "yono", "unblock account", "sbi-kyc", "sbi kyc"]):
-        brand_name = detected_brand or "SBI"
-        if threat_level in ("dangerous", "suspicious"):
-            hindi = f"Savdhaan! Yeh message nakli {brand_name} KYC ka hai. Isme diya gaya link ek fake domain {extracted_domain} par le jata hai. Bank kabhi bhi SMS par PAN update karne ke liye nahi kehta."
-            hindi_devanagari = f"सावधान! यह मैसेज नकली {brand_name} KYC का है। इसमें दिया गया लिंक एक फ़ेक डोमेन {extracted_domain} पर ले जाता है। बैंक कभी भी SMS पर पैन अपडेट करने के लिए नहीं कहता।"
-            english = f"Caution! This message is a fake {brand_name} KYC notification. The embedded link leads to a fraudulent domain {extracted_domain}. Your bank will never ask you to update your PAN card over SMS."
-            action_advice = f"{brand_name} kabhi bhi SMS link par PAN update karne ko nahi bolta. Link par click na karein."
-        else:
-            hindi = f"Surakshit! Yeh aapke {brand_name} ka aadhikarik sandesh lagta hai. Phir bhi dhyaan rahein ki apna OTP ya password kisi se share na karein."
-            hindi_devanagari = f"सुरक्षित! यह आपके {brand_name} का आधिकारिक संदेश लगता है। फिर भी ध्यान रखें कि अपना ओटीपी या पासवर्ड किसी से शेयर न करें।"
-            english = f"Safe! This appears to be an official communication from {brand_name}. Remember never to share your OTP or netbanking password with anyone."
-            action_advice = "Apna OTP kisi se bhi share na karein."
-
-    # Category B: Electricity / Bijli Cut
-    elif any(w in combined for w in ["electricity", "power cut", "bijli", "power disconnect", "meter", "light cut", "officer"]):
-        hindi = "Savdhaan! Bijli katne ka yeh sandesh poori tarah se farzi hai. Bijli vibhag kabhi bhi anjaan mobile number par call karne ya achanak line kaatne ki dhamki nahi deta."
-        hindi_devanagari = "सावधान! बिजली कटने का यह संदेश पूरी तरह से फ़र्ज़ी है। बिजली विभाग कभी भी अनजान मोबाइल नंबर पर कॉल करने या अचानक बिजली काटने की धमकी नहीं देता।"
-        english = "Warning! This electricity disconnection alert is fraudulent. The electricity department never threatens immediate power disconnection over SMS or asks you to call personal numbers."
-        action_advice = "Kisi bhi anjaan number par call na karein. Keval aadhikarik portal par bill check karein."
-        threat_level = "dangerous"
-
-    # Category C: Digital Arrest / Police / CBI / Customs
-    elif any(w in combined for w in ["digital arrest", "police", "cbi", "customs", "narcotics", "illegal parcel", "arrest warrant"]):
-        hindi = "Savdhaan! Digital Arrest ek poora nakli scam hai. Police ya CBI kabhi bhi video call par kisi ko arrest nahi karti aur na hi security deposit maangti hai. Call turant kaat dein."
-        hindi_devanagari = "सावधान! डिजिटल अरेस्ट एक पूरा नकली स्कैम है। पुलिस या सीबीआई कभी भी वीडियो कॉल पर किसी को अरेस्ट नहीं करती और न ही पैसे ट्रांसफर करने को कहती है। कॉल तुरंत काट दें।"
-        english = "Danger! Digital arrest is an extortion scam. Police and law enforcement agencies never arrest citizens over video calls or demand money transfers. Disconnect the call immediately."
-        action_advice = "Turant 1930 Cyber Crime Helpline par report karein."
-        threat_level = "dangerous"
-
-    # Category D: AnyDesk / Remote Screen Access
-    elif any(w in combined for w in ["anydesk", "teamviewer", "quicksupport", "rustdesk", "screen share", "remote app"]):
-        hindi = "Khatra! Yeh sandesh ya caller aapse AnyDesk jaise remote app download karwa raha hai. Isse aapke bank khate se saare paise nikal sakte hain. Koi bhi app install na karein."
-        hindi_devanagari = "खतरा! यह संदेश या कॉलर आपसे एनीडेस्क जैसा रिमोट ऐप डाउनलोड करवा रहा है। इससे आपके बैंक खाते से सारे पैसे निकल सकते हैं। कोई भी ऐप इंस्टॉल न करें।"
-        english = "Danger! This message is requesting you to install remote access tools like AnyDesk. Doing so allows fraudsters to control your phone and drain your bank account. Do not install any app."
-        action_advice = "Koi bhi remote screen-sharing app download na karein."
-        threat_level = "dangerous"
-
-    # Category E: Lottery / KBC / Prize / Part-Time Work
-    elif any(w in combined for w in ["lottery", "kbc", "winner", "prize", "crorepati", "cashback", "telegram task", "part time job"]):
-        hindi = "Savdhaan! Bina kisi ticket ke lottery ya bina interview ke part-time kamai ke messages hamesha fraud hote hain. Koi bhi processing fees na dein."
-        hindi_devanagari = "सावधान! बिना किसी टिकट के लॉटरी या बिना इंटरव्यू के पार्ट-टाइम कमाई के मैसेज हमेशा फ्रॉड होते हैं। कोई भी प्रोसेसिंग फीस न दें।"
-        english = "Caution! Unsolicited lottery prizes and commission task offers are always financial scams. Never pay advance fees or share banking details to claim prizes."
-        action_advice = "Inaam paane ke liye kisi ko bhi advance fees na dein."
-        threat_level = "dangerous"
-
-    # Category F: URL Redirection / Shortener Tracing
-    elif tool_used == "tool_expand_and_trace_url" or "link" in combined or "bit.ly" in combined:
-        if threat_level in ("dangerous", "suspicious"):
-            hindi = f"Savdhaan! Chhupa hua link aapko ek sandigdh website {extracted_domain} par le ja raha hai. Is link ko open na karein aur koi bhi jaankari na bharein."
-            hindi_devanagari = f"सावधान! छुपा हुआ लिंक आपको एक संदिग्ध वेबसाइट {extracted_domain} पर ले जा रहा है। इस लिंक को न खोलें और कोई भी जानकारी न भरें।"
-            english = f"Warning! This masked short link redirects to an unverified website {extracted_domain}. Do not open this link or submit your credentials."
-            action_advice = f"Sandigdh domain '{extracted_domain}' par apna data na daalein."
-        else:
-            hindi = f"Surakshit! Yeh link {extracted_domain} par le jata hai jo ek pramanit aur aadhikarik website hai."
-            hindi_devanagari = f"सुरक्षित! यह लिंक {extracted_domain} पर ले जाता है जो एक प्रमाणित और आधिकारिक वेबसाइट है।"
-            english = f"Safe! This link routes directly to {extracted_domain}, which is verified and authentic."
-            action_advice = "Website URL spelling hamesha cross-check karein."
-
-    # Category G: Authentic Bank OTP
-    elif any(w in combined for w in ["otp", "one time password", "do not share", "debited", "credited"]) and threat_level == "safe":
-        brand_name = detected_brand or "Aapke bank"
-        hindi = f"Surakshit! Yeh {brand_name} ka asli transaction OTP alert lagta hai. Dhyaan rahein: apna OTP kisi ke saath phone ya WhatsApp par share na karein."
-        hindi_devanagari = f"सुरक्षित! यह {brand_name} का असली ओटीपी अलर्ट लगता है। ध्यान रखें: अपना ओटीपी किसी के साथ फोन या वॉट्सऐप पर शेयर न करें।"
-        english = f"Safe! This appears to be a legitimate banking OTP notification from {brand_name}. Remember: never disclose your OTP to anyone over phone calls or WhatsApp."
-        action_advice = "Bank karmachari kabhi bhi aapse OTP nahi maangte."
-
-    # Category H: Default Fallback
-    else:
-        if threat_level in ("dangerous", "suspicious"):
-            hindi = "Savdhaan! PhishGuard AI ne isme sandigdh phishing activity payi hai. Is link ya sandesh par vishwaas na karein aur apna PIN ya OTP kisi ko na dein."
-            hindi_devanagari = "सावधान! PhishGuard AI ने इसमें संदिग्ध फ़िशिंग गतिविधि पाई है। इस लिंक या संदेश पर विश्वास न करें और अपना पिन या ओटीपी किसी को न दें।"
-            english = "Warning! PhishGuard AI detected suspicious phishing activity. Do not trust this message or click the link, and never disclose your PIN or OTP."
-            action_advice = "Apni banking jaankari kisi anjaan source ke saath share na karein."
-        else:
-            hindi = "Jaanch poori hui. Isme koi bhi sandigdh scam pattern nahi mila hai. Surakshit rahein aur digital vigilance banaye rakhein."
-            hindi_devanagari = "जाँच पूरी हुई। इसमें कोई भी संदिग्ध स्कैम पैटर्न नहीं मिला है। सुरक्षित रहें और सतर्कता बनाए रखें।"
-            english = "Scan complete. No suspicious phishing or scam patterns were detected. Stay secure and maintain routine digital vigilance."
-            action_advice = "Digital suraksha ke liye satark rahein."
-
-    summary_spoken = (hindi if preferred_lang == "hi" else english)
-    return {
-        "hindi": hindi,
-        "hindi_devanagari": hindi_devanagari,
-        "english": english,
-        "threat_level": threat_level,
-        "summary_spoken": summary_spoken,
-        "title": "Voice Verdict",
-        "detected_brand": detected_brand,
-        "action_advice": action_advice,
-    }
-
+    hindi, native, marathi, english = phrases[level]
+    return {"hindi":hindi,"hindi_devanagari":native,"marathi":marathi,"english":english,
+            "summary_spoken":native if preferred_lang=="hi" else marathi if preferred_lang=="mr" else english,
+            "threat_level":level,"title":"Satark guidance","detected_brand":None,
+            "action_advice":"Verify independently before acting."}

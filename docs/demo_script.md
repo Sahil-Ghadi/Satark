@@ -1,25 +1,13 @@
-# Satark two-minute demo
+# Satark native app demo
 
-### 0:00–0:20 | The problem
+Use synthetic information and the connected Android phone. Confirm Settings shows a reachable backend.
 
-“Imagine your father gets a message saying his bank account will be blocked tonight unless he updates his PAN. He can read Hindi, but the message mixes English, Hindi and a link. Satark helps him work out what the message is asking and choose a safer next step.”
+1. Open Satark in Hindi. Paste a synthetic urgent KYC request asking for an OTP, or choose a labeled sample. Tap Check. Show the quoted evidence, honest uncertainty, and one next step.
+2. Check a benign reminder and an OTP safety notice. Explain that no clear red flags does not establish sender identity. Switch to Marathi or English and show the explanation in that language.
+3. Share a synthetic message to Satark from another app. It appears for review before any analysis. Show the screenshot OCR review screen or the QR manual input.
+4. Enter `upi://pay?pa=demo@upi&pn=Demo&am=50.00&cu=INR`. Show the unverified recipient warning and amount preview. Stop before opening a payment app.
+5. Create a family request from a result. Preview the redacted summary. Open its `satark://family/...` link on another Satark installation using the same API, or on the demo phone. Acknowledge it, refresh its actual status, and revoke the request.
+6. Reopen Satark and show persisted history/language, local domain blocks, report status, and adjustable text size. Describe local blocks as applying to openings through Satark.
+7. Disconnect the backend and attempt a check. Show the explicit failure and offline guide. Reconnect USB and restore `adb reverse tcp:8000 tcp:8000`.
 
-### 0:20–0:55 | Check a message
-
-Open Satark on a phone. Choose the synthetic **Fake SBI KYC (Hinglish)** sample and tap **संदेश जाँचें**. Point to the PAN request, an evidence quote, and the suspicious domain. Tap **हिंदी में सुनें** so the audience can hear the next step.
-
-“The verdict is a risk assessment. Satark shows the evidence it found and says that it couldn’t verify the sender or the live website.”
-
-### 0:55–1:20 | Ask family
-
-Open the family-share preview and create the link. Open it in a second browser or phone and tap **I’ll call you**. Refresh the sender’s view to show the acknowledgment.
-
-### 1:20–1:45 | Show a normal message
-
-Run **Ordinary Bank Alert**. Show **No clear red flags found** and the reminder to verify unexpected messages through the official app. Use the built-in samples throughout.
-
-### 1:45–2:00 | How it works
-
-“Satark combines text and URL classifiers with local-language rules. When configured, Gemini can add exact quotes from redacted text. We built a small web app with Hindi and Marathi read-aloud, so users can check a message without installing the Flutter prototype.”
-
-For Q&A, describe the bundled model metrics as results from a development dataset. Keep the live demo focused on the message check and family handoff.
+Read aloud depends on an installed phone voice; uploaded-audio transcription depends on a working cloud provider. Do not claim continuous SMS scanning, sender verification, bank-level blocking, global browser protection, real-world accuracy percentages, or a browser family page.

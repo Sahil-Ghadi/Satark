@@ -248,7 +248,7 @@ ADVERSARIAL_SAMPLES = [
 
 def train_and_evaluate():
     print("=" * 60)
-    print("Training PhishGuard URL, Text, and Fusion Detection Engine")
+    print("Training Satark URL, Text, and Fusion Detection Engine")
     print("=" * 60)
 
     # ----------------------------------------------------
@@ -383,6 +383,9 @@ def train_and_evaluate():
     joblib.dump(calibrated_url_model, artifacts_dir / "url_model.joblib")
     joblib.dump(text_pipeline, artifacts_dir / "text_model.joblib")
     joblib.dump(fusion_model, artifacts_dir / "fusion_model.joblib")
+    from importlib.metadata import version
+    (artifacts_dir / "metadata.json").write_text(json.dumps({"schema_version":1,"libraries":{
+        package:version(package) for package in ("scikit-learn","xgboost")}},indent=2),encoding="utf-8")
     print(f"\nArtifacts saved to {artifacts_dir}")
 
     # Metrics JSON formatted for in-app Metrics Screen

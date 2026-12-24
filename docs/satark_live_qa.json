@@ -1,0 +1,160 @@
+[
+  {
+    "name": "Native API root",
+    "passed": true,
+    "detail": {
+      "app": "Satark API",
+      "version": "2.0.0",
+      "platform": "native_mobile",
+      "docs": "/docs",
+      "health": "/health"
+    }
+  },
+  {
+    "name": "PWA removed: /app",
+    "passed": true,
+    "detail": 404
+  },
+  {
+    "name": "PWA removed: /sw.js",
+    "passed": true,
+    "detail": 404
+  },
+  {
+    "name": "PWA removed: /manifest.json",
+    "passed": true,
+    "detail": 404
+  },
+  {
+    "name": "PWA removed: /icon.svg",
+    "passed": true,
+    "detail": 404
+  },
+  {
+    "name": "PWA removed: /family/native-qa",
+    "passed": true,
+    "detail": 404
+  },
+  {
+    "name": "Compatible models ready",
+    "passed": true,
+    "detail": {
+      "models_ready": true,
+      "cloud_configured": true,
+      "safe_browsing_configured": false,
+      "cloud_availability": "verified_per_request",
+      "live_url_checks": "verified_per_request",
+      "version": "2.0.0"
+    }
+  },
+  {
+    "name": "Benign English",
+    "passed": true,
+    "detail": {
+      "status": 200,
+      "verdict_code": "no_red_flags"
+    }
+  },
+  {
+    "name": "Hindi safety notice",
+    "passed": true,
+    "detail": {
+      "status": 200,
+      "verdict_code": "no_red_flags"
+    }
+  },
+  {
+    "name": "Marathi safety notice",
+    "passed": true,
+    "detail": {
+      "status": 200,
+      "verdict_code": "no_red_flags"
+    }
+  },
+  {
+    "name": "Active credential theft warning",
+    "passed": true,
+    "detail": {
+      "status": 200,
+      "verdict_code": "be_careful"
+    }
+  },
+  {
+    "name": "Durable report submission",
+    "passed": true,
+    "detail": "submitted"
+  },
+  {
+    "name": "Reports deduplicate",
+    "passed": true,
+    "detail": "submitted"
+  },
+  {
+    "name": "Native family share",
+    "passed": true,
+    "detail": 200
+  },
+  {
+    "name": "Family viewed",
+    "passed": true,
+    "detail": "viewed"
+  },
+  {
+    "name": "Family acknowledged",
+    "passed": true,
+    "detail": "acknowledged"
+  },
+  {
+    "name": "Family revoked",
+    "passed": true,
+    "detail": 404
+  },
+  {
+    "name": "UPI preview 50",
+    "passed": true,
+    "detail": 200
+  },
+  {
+    "name": "UPI preview 50.00",
+    "passed": true,
+    "detail": 200
+  },
+  {
+    "name": "Invalid payment rejected",
+    "passed": true,
+    "detail": 422
+  },
+  {
+    "name": "Benign transcript shared policy",
+    "passed": true,
+    "detail": {
+      "status": 200,
+      "verdict": "safe"
+    }
+  },
+  {
+    "name": "Copilot requires selected SMS",
+    "passed": true,
+    "detail": {
+      "status": 200,
+      "tool": null,
+      "threat_level": "info"
+    }
+  },
+  {
+    "name": "Real streamed website checks",
+    "passed": true,
+    "detail": {
+      "status": 200,
+      "events": 11,
+      "verdict": "could_not_verify",
+      "check_statuses": [
+        "completed",
+        "could_not_verify",
+        "could_not_verify",
+        "completed",
+        "completed"
+      ]
+    }
+  }
+]

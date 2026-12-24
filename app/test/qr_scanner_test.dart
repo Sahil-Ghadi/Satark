@@ -1,39 +1,32 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:phishguard/features/qr/presentation/qr_scanner_screen.dart';
+import 'package:satark/satark/capture.dart';
+import 'package:satark/satark/controller.dart';
+import 'package:satark/satark/ui.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-
   setUp(() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
-      const MethodChannel('flutter.baseflow.com/permissions/methods'),
-      (MethodCall methodCall) async {
-        if (methodCall.method == 'checkPermissionStatus') {
-          return 0; // denied
-        }
-        return null;
-      },
-    );
+          const MethodChannel('flutter.baseflow.com/permissions/methods'),
+          (call) async => 0,
+        );
   });
-
-  testWidgets('QrScannerScreen renders header, permission prompt, and manual input',
-      (WidgetTester tester) async {
+  testWidgets('QR scanner retains manual entry with camera permission denied', (
+    tester,
+  ) async {
+    final c = SatarkController(vault: MemoryVault())..language = 'en';
     await tester.pumpWidget(
-      const ProviderScope(
-        child: MaterialApp(
-          home: QrScannerScreen(),
-        ),
+      AppScope(
+        controller: c,
+        child: const MaterialApp(home: QrPage()),
       ),
     );
-    await tester.pump();
-
-    expect(find.text('QR Quishing Shield'), findsOneWidget);
-    expect(find.text('Quishing Link Inspection'), findsOneWidget);
-    expect(find.text('MANUAL QR PAYLOAD / UPI STRING'), findsOneWidget);
-    expect(find.text('Pre-Scan QR Payload'), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(find.text('Enable camera'), findsOneWidget);
+    expect(find.text('Or paste QR content'), findsWidgets);
+    expect(find.text('Check this'), findsOneWidget);
   });
 }

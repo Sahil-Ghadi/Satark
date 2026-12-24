@@ -1,6 +1,7 @@
 from enum import Enum
-from typing import List, Optional
-from pydantic import BaseModel, Field
+from typing import List, Optional, Literal
+from pydantic import BaseModel, Field, field_validator
+from app.services.validation import web_url
 
 
 class VerdictEnum(str, Enum):
@@ -55,37 +56,47 @@ class AnalyzeResponse(BaseModel):
 
 # Request Schemas
 class LinkAnalyzeRequest(BaseModel):
-    url: str
+    url: str = Field(min_length=1, max_length=2048)
     source: str = Field(default="direct", description="sms, clipboard, share, qr, intent, direct")
     lang: str = Field(default="en", description="User preferred language code: en, hi, etc.")
 
+    @field_validator("url")
+    @classmethod
+    def validate_url(cls, value):
+        return web_url(value)
+
 
 class TextAnalyzeRequest(BaseModel):
-    text: str
+    text: str = Field(min_length=1, max_length=4000)
     sender: Optional[str] = None
     lang: str = Field(default="en")
 
 
 class QRAnalyzeRequest(BaseModel):
-    payload: str
+    payload: str = Field(min_length=1, max_length=4000)
     lang: str = Field(default="en")
 
 
 class DeepScanRequest(BaseModel):
-    scan_id: str
-    url: Optional[str] = None
+    scan_id: str = Field(min_length=1, max_length=100)
+    url: str = Field(min_length=1, max_length=2048)
+
+    @field_validator("url")
+    @classmethod
+    def validate_url(cls, value):
+        return web_url(value)
 
 
 class ReportRequest(BaseModel):
     scan_id: str
-    kind: str = Field(default="phishing", description="phishing, scam, false_positive")
-    comment: Optional[str] = None
+    kind: Literal["phishing", "scam", "false_positive"] = "phishing"
+    comment: Optional[str] = Field(default=None, max_length=500)
 
 
 class GuardCheckRequest(BaseModel):
-    payee: str
-    amount: float
-    recent_scan_ids: List[str] = Field(default_factory=list)
+    payee: str = Field(min_length=3, max_length=254, pattern=r"^[\w.\-]+@[\w.\-]+$")
+    amount: float = Field(gt=0, le=10000000, allow_inf_nan=False)
+    recent_scan_ids: List[str] = Field(default_factory=list, max_length=20)
 
 
 class GuardCheckResponse(BaseModel):

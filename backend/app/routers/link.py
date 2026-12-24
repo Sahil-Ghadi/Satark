@@ -10,6 +10,8 @@ from app.services.domain_intel import trace_redirects, inspect_ssl, lookup_rdap_
 from app.services.fusion import fuse_signals, predict_url_probability
 from app.services.gemini import explain_verdict, generate_simple_copy
 from app.services.safe_browsing import check_safe_browsing
+from app.services.store import remember_scan
+from starlette.concurrency import run_in_threadpool
 from app.services.url_features import detect_scam_playbook, extract_url_features
 from app.services.url_normalize import (
     normalize_url,
@@ -54,7 +56,7 @@ async def analyze_link(payload: LinkAnalyzeRequest):
 
     redirect_chain, final_url = await trace_redirects(analysis_url)
     parsed_final = urlparse(final_url)
-    ssl_info = inspect_ssl(parsed_final.hostname or "") if parsed_final.hostname else {"valid": True}
+    ssl_info = await run_in_threadpool(inspect_ssl, parsed_final.hostname or "") if parsed_final.hostname else {"status": "could_not_verify"}
 
     mismatch = hosts_mismatch(analysis_url, final_url)
     age_days = await lookup_rdap_age_days(final_url or analysis_url)
@@ -94,6 +96,7 @@ async def analyze_link(payload: LinkAnalyzeRequest):
     deep_scan_available = verdict in (VerdictEnum.SUSPICIOUS, VerdictEnum.DANGEROUS)
     looks_like = brand_name if is_brand_impersonation else None
 
+    remember_scan(scan_id, verdict.value, analysis_url)
     return AnalyzeResponse(
         scan_id=scan_id,
         verdict=verdict,

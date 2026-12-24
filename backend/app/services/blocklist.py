@@ -2,7 +2,8 @@ import hashlib
 import time
 from typing import Any, Dict, Optional, Tuple
 from app.config import settings
-from app.services.url_normalize import extract_domain_parts
+from app.services.url_normalize import extract_domain_parts, registered_domain_of
+from app.services.store import read_blocklist, save_blocklist
 
 # In-memory fast cache of blocklisted domains
 # key: domain_hash, value: dict
@@ -34,7 +35,7 @@ def extract_domain(url_or_domain: str) -> str:
     extracted = extract_domain_parts(clean)
     if extracted.domain and extracted.suffix:
         return f"{extracted.domain}.{extracted.suffix}".lower()
-    return extracted.domain.lower() if extracted.domain else clean
+    return registered_domain_of(clean).lower()
 
 
 def init_blocklist() -> None:
@@ -61,7 +62,7 @@ def is_domain_blocklisted(url_or_domain: str) -> Tuple[bool, Optional[Dict[str, 
     """Fast check whether domain exists in the active blocklist cache."""
     domain = extract_domain(url_or_domain)
     d_hash = hash_domain(domain)
-    entry = _BLOCKLIST_CACHE.get(d_hash)
+    entry = _BLOCKLIST_CACHE.get(d_hash) or read_blocklist(domain)
     if entry and entry.get("is_active", False):
         return True, entry
     return False, None
@@ -80,6 +81,9 @@ def add_or_update_blocklist(
     d_hash = hash_domain(clean_domain)
     now = time.time()
 
+    persisted = read_blocklist(clean_domain)
+    if d_hash not in _BLOCKLIST_CACHE and persisted:
+        _BLOCKLIST_CACHE[d_hash] = persisted
     if d_hash in _BLOCKLIST_CACHE:
         entry = _BLOCKLIST_CACHE[d_hash]
         if increment_report:
@@ -106,6 +110,7 @@ def add_or_update_blocklist(
         }
         _BLOCKLIST_CACHE[d_hash] = entry
 
+    save_blocklist(clean_domain, entry)
     return entry.get("is_active", False), entry
 
 

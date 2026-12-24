@@ -11,7 +11,7 @@ from app.config import settings
 from app.models.schemas import VerdictEnum
 from app.services.blocklist import is_domain_blocklisted
 from app.services.brand_check import check_brand_impersonation
-from app.services.fusion import fuse_signals, predict_text_probability, predict_url_probability
+from app.services.fusion import fuse_signals, predict_text_probability, predict_url_probability, get_models_readiness
 from app.services.redact import redact_pii
 from app.services.text_features import URL_REGEX, extract_urls_from_text
 from app.services.url_features import detect_scam_playbook, extract_url_features
@@ -19,9 +19,16 @@ from app.services.url_normalize import registered_domain_of
 
 logger = logging.getLogger("phishguard.message_check")
 
+
+def _safe_link_preview(match):
+    try:
+        return registered_domain_of(match.group(0)).replace(".", "[.]") or "[unparsed link]"
+    except ValueError:
+        return "[unparsed link]"
+
 REMOTE_APP = r"(?:\b(?:anydesk|teamviewer|quicksupport|rustdesk|apk)\b|रिमोट\s*(?:ऐप|अॅप))"
 INSTALL = r"(?:\b(?:install|download)\b|इंस्टॉल|इन्स्टॉल|डाउनलोड)"
-CREDENTIAL = r"(?:\b(?:otp|pin|cvv|mpin|password|one[ -]time password)\b|ओटीपी|पिन|पासवर्ड)"
+CREDENTIAL = r"(?:\b(?:otp|pin|cvv|mpin|password|one[ -]time password|verification code|security code)\b|ओटीपी|पिन|पासवर्ड)"
 SHARE = r"(?:\b(?:share|send|tell|read out|provide|bhejein|batao|batayein)\b|शेयर|शेअर|भेजें|बताएं|सांगा|पाठवा)"
 SAME_CLAUSE = r"[^.!?।\n]{0,35}"
 BILL_NOTICE = re.compile(
@@ -31,8 +38,11 @@ BILL_NOTICE = re.compile(
     re.IGNORECASE,
 )
 SAFETY_REMINDER = re.compile(
-    rf"\b(?:do not|don't|never)\s+(?:{SHARE}|{INSTALL}){SAME_CLAUSE}|"
-    r"(?:शेयर|शेअर|इंस्टॉल|डाउनलोड)\s+(?:न\s+करें|मत\s+करें|करू\s+नका)",
+    rf"\b(?:do not|don't|never)\s+(?:ask(?:\s+(?:you|us|anyone))?\s+to\s+)?(?:{SHARE}|{INSTALL})"
+    r"(?:(?!\b(?:but|however|then|instead)\b)[^.!?।\n]){0,35}|"
+    r"(?:शेयर|शेअर|इंस्टॉल|डाउनलोड)\s+(?:न\s+करें|मत\s+करें|करू\s+नका)|"
+    rf"{CREDENTIAL}\s+(?:(?:किसी|को|के|साथ|अपना|यह|कुणालाही|कुणाला|कोणाला|हे|हा)\s+){{0,5}}"
+    r"(?:(?:न|नहीं|मत)\s+(?:बताएं|बताएँ|दें|भेजें|शेयर करें)|(?:सांगू|शेअर करू|पाठवू)\s+नका)",
     re.IGNORECASE,
 )
 KYC_ACTION = re.compile(r"\b(?:update|submit|complete|verify)\b|अपडेट|अपडेट करा|जमा करें", re.IGNORECASE)
@@ -257,7 +267,7 @@ Return a JSON object with one field named "quoted_evidence" containing the list 
 
     async def _call() -> List[str]:
         async with httpx.AsyncClient(timeout=settings.GEMINI_TIMEOUT_SECONDS) as client:
-            resp = await client.post(url, params={"key": api_key}, json=payload)
+            resp = await client.post(url, headers={"x-goog-api-key": api_key}, json=payload)
             resp.raise_for_status()
             data = resp.json()
             raw = data["candidates"][0]["content"]["parts"][0]["text"]
@@ -414,7 +424,12 @@ async def analyze_hindi_first_message(
         and "urgency" not in matched_tags
     )
 
-    if has_benign_notice and not any_blocklist_hit and not brand_impersonated and verdict != VerdictEnum.DANGEROUS:
+    # The small text model's uncertainty around 0.5 is not positive scam evidence.
+    # Never override explicit URL/credential/pressure signals with a disclaimer.
+    if not matched_tags and not all_urls and text_prob < 0.85:
+        verdict = VerdictEnum.SAFE
+        risk_score = min(risk_score, 0.20)
+    elif has_benign_notice and not any_blocklist_hit and not brand_impersonated and verdict != VerdictEnum.DANGEROUS:
         verdict = VerdictEnum.SAFE
         risk_score = min(risk_score, 0.20)
     elif (
@@ -432,7 +447,7 @@ async def analyze_hindi_first_message(
         verdict = VerdictEnum.SUSPICIOUS
         risk_score = max(risk_score, settings.SAFE_THRESHOLD)
 
-    if text_prob >= 0.5:
+    if text_prob >= 0.85 or (text_prob >= 0.5 and matched_tags):
         text_evidence.append(
             {
                 "source": "ml_text_model",
@@ -565,6 +580,14 @@ async def analyze_hindi_first_message(
         },
     ]
 
+    models_ready = get_models_readiness()["ready"]
+    external_checks.append({
+        "check":"local_models", "status":"verified" if models_ready else "could_not_verify",
+        "label_en":"Pinned local models loaded" if models_ready else "Local models unavailable; only explicit rules were used",
+        "label_hi":"स्थानीय मॉडल लोड हैं" if models_ready else "स्थानीय मॉडल उपलब्ध नहीं हैं; केवल स्पष्ट नियम लागू हुए",
+        "label_mr":"स्थानिक मॉडेल लोड आहेत" if models_ready else "स्थानिक मॉडेल उपलब्ध नाहीत; फक्त स्पष्ट नियम वापरले",
+    })
+
     # 7. Redacted Family Share Summary (NO raw message, NO PII/credentials, NO clickable links)
     defanged_domains = [lf["defanged_domain"] for lf in link_findings]
     domains_note_hi = f"लिंक डोमेन (क्लिक न करें): {', '.join(defanged_domains)}" if defanged_domains else "संदेश में कोई वेब लिंक नहीं था।"
@@ -612,6 +635,7 @@ async def analyze_hindi_first_message(
         "risk_score": risk_score,
         "detected_language": detected_lang,
         "pii_redacted": pii_redacted,
+        "redacted_text": URL_REGEX.sub(_safe_link_preview, redacted_text),
         "requested_action_hi": requested_action_hi,
         "requested_action_mr": requested_action_mr,
         "requested_action_en": requested_action_en,

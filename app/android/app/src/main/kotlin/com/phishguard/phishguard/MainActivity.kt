@@ -1,219 +1,152 @@
 package com.phishguard.phishguard
 
 import android.Manifest
-import android.content.BroadcastReceiver
-import android.content.Context
 import android.content.Intent
-import android.content.IntentFilter
+import android.content.ComponentName
+import android.net.Uri
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.provider.Telephony
-import android.telephony.SmsManager
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
+import java.io.File
 
+// Keep the original application ID so existing installations upgrade in place.
 class MainActivity : FlutterActivity() {
-    private val CHANNEL = "com.phishguard.phishguard/sms"
-    private var methodChannel: MethodChannel? = null
-    private val PERMISSION_REQUEST_CODE = 101
-    private var initialSharedText: String? = null
-
-    private val smsReceiver = object : BroadcastReceiver() {
-        override fun onReceive(context: Context?, intent: Intent?) {
-            if (intent?.action == Telephony.Sms.Intents.SMS_RECEIVED_ACTION) {
-                try {
-                    val messages = Telephony.Sms.Intents.getMessagesFromIntent(intent)
-                    for (sms in messages) {
-                        val sender = sms.displayOriginatingAddress ?: "Unknown"
-                        val body = sms.displayMessageBody ?: ""
-                        val timestamp = sms.timestampMillis
-
-                        val payload = mapOf(
-                            "sender" to sender,
-                            "body" to body,
-                            "timestamp" to timestamp
-                        )
-                        this@MainActivity.runOnUiThread {
-                            methodChannel?.invokeMethod("onSmsReceived", payload)
-                        }
-                    }
-                } catch (e: Exception) {
-                    e.printStackTrace()
-                }
-            }
-        }
-    }
+    private var channel: MethodChannel? = null
+    private var ready = false
+    private var sharedText: String? = null
+    private var sharedImage: String? = null
+    private var permissionResult: MethodChannel.Result? = null
+    private var monitoringRequest = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        handleSendIntent(intent)
+        cacheDir.listFiles()?.filter { it.name.startsWith("satark_shared_") && it.lastModified() < System.currentTimeMillis() - 3600000 }?.forEach { it.delete() }
+        receiveIntent(intent)
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        handleSendIntent(intent)
+        setIntent(intent)
+        receiveIntent(intent)
     }
 
-    private fun handleSendIntent(intent: Intent?) {
-        if (intent?.action == Intent.ACTION_SEND && intent.type == "text/plain") {
-            val text = intent.getStringExtra(Intent.EXTRA_TEXT)
-            if (!text.isNullOrBlank()) {
-                initialSharedText = text
-                runOnUiThread {
-                    methodChannel?.invokeMethod("onSharedTextReceived", text)
+    private fun receiveIntent(value: Intent?) {
+        val text = when (value?.action) {
+            Intent.ACTION_VIEW -> value.dataString
+            Intent.ACTION_SEND -> if (value.type == "text/plain") value.getStringExtra(Intent.EXTRA_TEXT) else null
+            else -> null
+        }
+        if (!text.isNullOrBlank()) {
+            if (ready) channel?.invokeMethod("onSharedTextReceived", text) else sharedText = text
+        }
+        if (value?.action == Intent.ACTION_SEND && value.type?.startsWith("image/") == true) {
+            try {
+                @Suppress("DEPRECATION")
+                val uri = value.getParcelableExtra<android.net.Uri>(Intent.EXTRA_STREAM) ?: return
+                val output = File.createTempFile("satark_shared_", ".image", cacheDir)
+                try {
+                    contentResolver.openInputStream(uri)?.use { input ->
+                        output.outputStream().use { destination ->
+                            val buffer = ByteArray(65536)
+                            var total = 0
+                            while (true) {
+                                val count = input.read(buffer)
+                                if (count < 0) break
+                                total += count
+                                if (total > 15 * 1024 * 1024) throw IllegalArgumentException("Image too large")
+                                destination.write(buffer, 0, count)
+                            }
+                        }
+                    } ?: throw IllegalArgumentException("Image unavailable")
+                    if (ready) channel?.invokeMethod("onSharedImageReceived", output.absolutePath) else sharedImage = output.absolutePath
+                } catch (error: Exception) {
+                    output.delete()
+                    android.util.Log.w("SatarkShare", "Shared image unavailable: ${error.javaClass.simpleName}")
+                    if (ready) channel?.invokeMethod("onShareError", "ocr_empty")
                 }
+            } catch (error: Exception) {
+                android.util.Log.w("SatarkShare", "Shared image unavailable: ${error.javaClass.simpleName}")
+                if (ready) channel?.invokeMethod("onShareError", "ocr_empty")
             }
         }
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        methodChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL)
-        methodChannel?.setMethodCallHandler { call, result ->
+        channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.phishguard.phishguard/sms")
+        channel?.setMethodCallHandler { call, result ->
             when (call.method) {
-                "hasSmsPermissions" -> {
-                    val hasRead = ContextCompat.checkSelfPermission(this, Manifest.permission.READ_SMS) == PackageManager.PERMISSION_GRANTED
-                    val hasReceive = ContextCompat.checkSelfPermission(this, Manifest.permission.RECEIVE_SMS) == PackageManager.PERMISSION_GRANTED
-                    val hasSend = ContextCompat.checkSelfPermission(this, Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED
-                    result.success(hasRead && hasReceive && hasSend)
+                "getInitialSharedText" -> { ready = true; result.success(sharedText); sharedText = null }
+                "getInitialSharedImage" -> { result.success(sharedImage); sharedImage = null }
+                "hasSmsPermissions" -> result.success(granted(Manifest.permission.READ_SMS))
+                "requestSmsPermissions" -> requestPermissionsFor(result, false)
+                "getSmsMonitoring" -> result.success(getSharedPreferences("satark", MODE_PRIVATE).getBoolean("sms_reminders", false))
+                "configureSmsMonitoring" -> {
+                    if (call.argument<Boolean>("enabled") == true) requestPermissionsFor(result, true)
+                    else { getSharedPreferences("satark", MODE_PRIVATE).edit().putBoolean("sms_reminders", false).apply(); result.success(false) }
                 }
-                "requestSmsPermissions" -> {
-                    ActivityCompat.requestPermissions(
-                        this,
-                        arrayOf(Manifest.permission.READ_SMS, Manifest.permission.RECEIVE_SMS, Manifest.permission.SEND_SMS),
-                        PERMISSION_REQUEST_CODE
-                    )
-                    result.success(true)
-                }
-                "hasSendSmsPermission" -> {
-                    val hasSend = ContextCompat.checkSelfPermission(this, Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED
-                    result.success(hasSend)
-                }
-                "requestSendSmsPermission" -> {
-                    ActivityCompat.requestPermissions(
-                        this,
-                        arrayOf(Manifest.permission.SEND_SMS),
-                        PERMISSION_REQUEST_CODE + 1
-                    )
-                    result.success(true)
-                }
-                "sendSms" -> {
-                    val phone = call.argument<String>("phone") ?: ""
-                    val message = call.argument<String>("message") ?: ""
-                    if (phone.isBlank() || message.isBlank()) {
-                        result.error("INVALID_ARGS", "Phone and message must not be blank", null)
-                        return@setMethodCallHandler
+                "getInboxMessages" -> result.success(inbox((call.argument<Int>("limit") ?: 35).coerceIn(1, 50)))
+                "openWebsite", "openPayment" -> {
+                    val raw = call.argument<String>("url") ?: ""
+                    val uri = Uri.parse(raw)
+                    val allowed = if (call.method == "openPayment") uri.scheme == "upi" && uri.host == "pay"
+                                  else uri.scheme in listOf("http", "https") && !uri.host.isNullOrBlank() && uri.userInfo.isNullOrEmpty()
+                    if (!allowed) result.success(false)
+                    else {
+                        try {
+                            val target = Intent(Intent.ACTION_VIEW, uri).addCategory(Intent.CATEGORY_BROWSABLE)
+                            val chooser = Intent.createChooser(target, "Satark")
+                            if (Build.VERSION.SDK_INT >= 24) chooser.putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, arrayOf(ComponentName(this, MainActivity::class.java)))
+                            startActivity(chooser)
+                            result.success(true)
+                        } catch (error: Exception) { result.success(false) }
                     }
-
-                    if (ContextCompat.checkSelfPermission(this, Manifest.permission.SEND_SMS) != PackageManager.PERMISSION_GRANTED) {
-                        result.error("PERMISSION_DENIED", "SEND_SMS permission not granted", null)
-                        return@setMethodCallHandler
-                    }
-
-                    try {
-                        val smsManager = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                            getSystemService(SmsManager::class.java)
-                        } else {
-                            @Suppress("DEPRECATION")
-                            SmsManager.getDefault()
-                        }
-                        val parts = smsManager.divideMessage(message)
-                        if (parts.size > 1) {
-                            smsManager.sendMultipartTextMessage(phone, null, parts, null, null)
-                        } else {
-                            smsManager.sendTextMessage(phone, null, message, null, null)
-                        }
-                        result.success(true)
-                    } catch (e: Exception) {
-                        result.error("SEND_FAILED", e.message ?: "Failed to send SMS", null)
-                    }
-                }
-                "getInboxMessages" -> {
-                    val limit = call.argument<Int>("limit") ?: 30
-                    val messages = fetchInboxMessages(limit)
-                    result.success(messages)
-                }
-                "getInitialSharedText" -> {
-                    val text = initialSharedText
-                    initialSharedText = null // Consume once
-                    result.success(text)
                 }
                 else -> result.notImplemented()
             }
         }
     }
 
-    override fun onResume() {
-        super.onResume()
-        try {
-            val filter = IntentFilter(Telephony.Sms.Intents.SMS_RECEIVED_ACTION)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                ContextCompat.registerReceiver(this, smsReceiver, filter, ContextCompat.RECEIVER_EXPORTED)
-            } else {
-                registerReceiver(smsReceiver, filter)
-            }
-        } catch (e: Exception) {
-            e.printStackTrace()
+    private fun granted(permission: String) = ContextCompat.checkSelfPermission(this, permission) == PackageManager.PERMISSION_GRANTED
+
+    private fun requestPermissionsFor(result: MethodChannel.Result, monitoring: Boolean) {
+        if (permissionResult != null) { result.error("permission_pending", "Another permission request is pending", null); return }
+        val permissions = if (monitoring) mutableListOf(Manifest.permission.RECEIVE_SMS) else mutableListOf(Manifest.permission.READ_SMS)
+        if (monitoring && Build.VERSION.SDK_INT >= 33) permissions.add(Manifest.permission.POST_NOTIFICATIONS)
+        if (permissions.all { granted(it) }) {
+            if (monitoring) getSharedPreferences("satark", MODE_PRIVATE).edit().putBoolean("sms_reminders", true).apply()
+            result.success(true)
+            return
+        }
+        permissionResult = result
+        monitoringRequest = monitoring
+        ActivityCompat.requestPermissions(this, permissions.toTypedArray(), 201)
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == 201) {
+            val accepted = grantResults.isNotEmpty() && grantResults.all { it == PackageManager.PERMISSION_GRANTED }
+            if (monitoringRequest) getSharedPreferences("satark", MODE_PRIVATE).edit().putBoolean("sms_reminders", accepted).apply()
+            permissionResult?.success(accepted)
+            permissionResult = null
         }
     }
 
-    override fun onPause() {
-        super.onPause()
-        try {
-            unregisterReceiver(smsReceiver)
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
-    }
-
-    private fun fetchInboxMessages(limit: Int): List<Map<String, Any>> {
-        val list = mutableListOf<Map<String, Any>>()
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_SMS) != PackageManager.PERMISSION_GRANTED) {
-            return list
-        }
-
-        try {
-            val cursor = contentResolver.query(
-                Telephony.Sms.CONTENT_URI,
-                arrayOf(
-                    Telephony.Sms._ID,
-                    Telephony.Sms.ADDRESS,
-                    Telephony.Sms.BODY,
-                    Telephony.Sms.DATE
-                ),
-                "${Telephony.Sms.TYPE} = 1",
-                null,
-                "${Telephony.Sms.DATE} DESC"
-            )
-
-            cursor?.use {
-                val addressIdx = it.getColumnIndex(Telephony.Sms.ADDRESS)
-                val bodyIdx = it.getColumnIndex(Telephony.Sms.BODY)
-                val dateIdx = it.getColumnIndex(Telephony.Sms.DATE)
-
-                while (it.moveToNext() && list.size < limit) {
-                    val address = if (addressIdx != -1) it.getString(addressIdx) ?: "Unknown" else "Unknown"
-                    val body = if (bodyIdx != -1) it.getString(bodyIdx) ?: "" else ""
-                    val date = if (dateIdx != -1) it.getLong(dateIdx) else 0L
-
-                    if (body.isNotBlank()) {
-                        list.add(
-                            mapOf(
-                                "sender" to address,
-                                "body" to body,
-                                "timestamp" to date
-                            )
-                        )
-                    }
-                }
+    private fun inbox(limit: Int): List<Map<String, Any>> {
+        if (!granted(Manifest.permission.READ_SMS)) return emptyList()
+        val messages = mutableListOf<Map<String, Any>>()
+        contentResolver.query(Telephony.Sms.Inbox.CONTENT_URI, arrayOf("address", "body", "date"), null, null, "date DESC")?.use { cursor ->
+            while (cursor.moveToNext() && messages.size < limit) {
+                messages.add(mapOf("sender" to (cursor.getString(0) ?: ""), "body" to (cursor.getString(1) ?: ""), "timestamp" to cursor.getLong(2)))
             }
-        } catch (e: Exception) {
-            e.printStackTrace()
         }
-        return list
+        return messages
     }
 }

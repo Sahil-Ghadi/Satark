@@ -1,28 +1,16 @@
-import time
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 from app.models.schemas import ReportRequest
+from app.services.store import get_scan, submit_report
 
 router = APIRouter(tags=["Reporting"])
 
-# In-memory record of reports
-_REPORTS_STORE = []
-
-
 @router.post("/report")
 async def report_threat(payload: ReportRequest):
-    """Submits a user community threat report for a flagged or suspicious scan."""
-    report_entry = {
-        "report_id": f"rep_{len(_REPORTS_STORE) + 1}",
-        "scan_id": payload.scan_id,
-        "kind": payload.kind,
-        "comment": payload.comment,
-        "created_at": time.time(),
-    }
-    _REPORTS_STORE.append(report_entry)
-
-    # In a full flow, scan_id points to domain; if domain is found, promote report count
+    """Persist a deduplicated report; a report alone never globally blocks a site."""
+    if not get_scan(payload.scan_id):
+        raise HTTPException(404, "Scan not found or older than 24 hours. Check it again before reporting.")
     return {
-        "status": "success",
-        "message": "Report received and added to threat intelligence review.",
-        "report_id": report_entry["report_id"],
+        "status": "submitted",
+        "message": "Report saved for review. Community blocking is not automatic.",
+        "report_id": submit_report(payload.scan_id, payload.kind),
     }

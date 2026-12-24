@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "libraries": {
+    "scikit-learn": "1.10.0",
+    "xgboost": "3.5.0"
+  }
+}

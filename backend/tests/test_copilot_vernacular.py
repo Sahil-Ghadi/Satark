@@ -21,14 +21,11 @@ def test_vernacular_verdict_sbi_kyc():
     )
 
     assert "Savdhaan!" in verdict["hindi"]
-    assert "SBI KYC" in verdict["hindi"]
-    assert "sbi-kyc.top" in verdict["hindi"]
-    assert "Bank kabhi bhi SMS par PAN update karne ke liye nahi kehta" in verdict["hindi"]
-
-    assert "Caution!" in verdict["english"]
-    assert "fake SBI KYC" in verdict["english"]
+    assert "Verify independently" in verdict["english"]
+    assert "https://" not in verdict["hindi"]
+    assert "सावधान" in verdict["hindi_devanagari"]
     assert verdict["threat_level"] == "dangerous"
-    assert verdict["summary_spoken"] == verdict["hindi"]
+    assert verdict["summary_spoken"] == verdict["hindi_devanagari"]
 
 
 def test_vernacular_verdict_electricity_scam():
@@ -42,7 +39,7 @@ def test_vernacular_verdict_electricity_scam():
         preferred_lang="hi",
     )
 
-    assert "Bijli katne ka yeh sandesh poori tarah se farzi hai" in verdict["hindi"]
+    assert "independently" in verdict["english"]
     assert verdict["threat_level"] == "dangerous"
 
 
@@ -57,8 +54,9 @@ def test_vernacular_verdict_safe_otp():
         preferred_lang="hi",
     )
 
-    assert "Surakshit!" in verdict["hindi"]
-    assert "asli transaction OTP" in verdict["hindi"]
+    assert "No clear red flags" in verdict["english"]
+    assert "not been verified" in verdict["english"]
+    assert "492019" not in verdict["summary_spoken"]
     assert verdict["threat_level"] == "safe"
 
 

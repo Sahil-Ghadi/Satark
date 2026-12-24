@@ -17,6 +17,7 @@ router = APIRouter(prefix="/copilot", tags=["AI Copilot Agent"])
 class VoiceVerdict(BaseModel):
     hindi: str = Field(..., description="Vernacular spoken warning in conversational Hindi / Hinglish for elderly & family")
     hindi_devanagari: Optional[str] = Field(default=None, description="Native Devanagari script for authentic native Hindi TTS synthesis")
+    marathi: Optional[str] = None
     english: str = Field(..., description="Vernacular spoken warning in conversational English without technical jargon")
     threat_level: str = Field(..., description="'dangerous' | 'suspicious' | 'safe' | 'info'")
     summary_spoken: str = Field(..., description="Spoken warning string matching the active language preference")
@@ -26,10 +27,10 @@ class VoiceVerdict(BaseModel):
 
 
 class CopilotRequest(BaseModel):
-    query: str = Field(..., description="User query or voice transcribed command")
-    last_sms_body: Optional[str] = Field(default=None, description="Body of most recent device SMS if available")
+    query: str = Field(..., min_length=1, max_length=4000, description="User query or voice transcribed command")
+    last_sms_body: Optional[str] = Field(default=None, max_length=4000, description="Explicitly selected SMS, if supplied")
     last_sms_sender: Optional[str] = Field(default=None, description="Sender of most recent device SMS if available")
-    recent_sms_list: Optional[list] = Field(default=None, description="List of recent carrier SMS objects from device inbox")
+    recent_sms_list: Optional[list] = Field(default=None, max_length=0, description="Bulk inbox upload is disabled; select one message instead")
     lang: Optional[str] = Field(default="en", description="Preferred spoken vernacular language: 'en' (English) or 'hi' (Hindi/Hinglish)")
 
 
@@ -67,6 +68,7 @@ async def chat_with_copilot(payload: CopilotRequest):
         voice_verdict_obj = VoiceVerdict(
             hindi=vv.get("hindi", ""),
             hindi_devanagari=vv.get("hindi_devanagari"),
+            marathi=vv.get("marathi"),
             english=vv.get("english", ""),
             threat_level=vv.get("threat_level", "info"),
             summary_spoken=vv.get("summary_spoken", ""),
@@ -142,6 +144,7 @@ async def generate_standalone_verdict(
     return VoiceVerdict(
         hindi=vv["hindi"],
         hindi_devanagari=vv.get("hindi_devanagari"),
+        marathi=vv.get("marathi"),
         english=vv["english"],
         threat_level=vv["threat_level"],
         summary_spoken=vv["summary_spoken"],

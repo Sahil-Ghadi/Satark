@@ -1,4 +1,6 @@
 import logging
+import json
+from importlib.metadata import version, PackageNotFoundError
 from typing import Any, Dict, List, Optional, Tuple
 import joblib
 import numpy as np
@@ -15,10 +17,27 @@ _TEXT_MODEL = None
 _FUSION_MODEL = None
 
 
+def model_compatibility_error():
+    metadata_path = settings.ML_ARTIFACTS_DIR / "metadata.json"
+    try:
+        metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+        for package, expected in metadata["libraries"].items():
+            if version(package) != expected:
+                return f"{package} must match artifact version {expected}. Use the pinned environment or retrain."
+    except (OSError, ValueError, KeyError, PackageNotFoundError):
+        return "Model metadata is unavailable. Retrain with the pinned environment."
+    return None
+
+
 def load_models():
     """Lazy loader for trained ML models."""
     global _URL_MODEL, _TEXT_MODEL, _FUSION_MODEL
     artifacts_dir = settings.ML_ARTIFACTS_DIR
+    if _URL_MODEL is not None and _TEXT_MODEL is not None and _FUSION_MODEL is not None:
+        return
+    if model_compatibility_error():
+        logger.error("Model versions do not match the trained artifacts. Only explicit rule checks are available.")
+        return
 
     if _URL_MODEL is None and (artifacts_dir / "url_model.joblib").exists():
         try:
@@ -216,7 +235,7 @@ def fuse_signals(
 
     if domain_intel:
         ssl_info = domain_intel.get("ssl", {})
-        if ssl_info and not ssl_info.get("valid", True):
+        if ssl_info and ssl_info.get("valid") is False:
             signals.append(
                 SignalItem(
                     name="invalid_ssl",
