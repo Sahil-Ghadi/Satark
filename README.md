@@ -1,13 +1,9 @@
 # सतर्क — Satark 🛡️
 
+**Older Hindi-speaking smartphone users in India** struggle to tell whether urgent SMS and WhatsApp messages are scams, which can cost them money and confidence using digital services.
+
 > **Hindi, Marathi & English AI Scam & Link Safety Assistant for India's Next 100 Million Internet Users**  
 > **Core Flow:** Paste or share one suspicious SMS/WhatsApp message → read or hear the reason in simple Hindi or Marathi with quoted evidence and explicit uncertainty → pause & verify independently or ask a trusted family member for help.
-
----
-
-## 🎯 Problem Statement
-
-**Older Hindi-speaking smartphone users and first-time internet users in India** struggle with **identifying whether urgent SMS/WhatsApp messages and links (fake KYC, electricity disconnection, remote-access apps, prize lures) are genuine or scams**, which costs them **their hard-earned savings, time, and confidence in using digital services**.
 
 ---
 
@@ -15,13 +11,13 @@
 
 1. **Zero-Install Hindi-First Mobile Web App (`GET /` & `/app`)**
    - Lightweight HTML/CSS/JS (~20 KB, zero heavy frameworks or font downloads) designed for low-end Android phones and slow 2G/3G networks.
-   - Single large paste box with 1-tap **Paste**, optional **Voice Input** (`hi-IN` / `en-IN`), **Hindi / English toggle** (`हिंदी` default), and clearly labeled **synthetic sample messages**.
+   - Single large paste box with 1-tap **Paste**, browser voice input where supported, a **Hindi / Marathi / English toggle** (`हिंदी` default), and labeled **synthetic sample messages**. No login required.
    - **Weak-Connection Handling:** 12-second request timeout with a Retry button and a clearly labeled **Offline Safety Checklist** (explicitly labeled as an offline guide, never as offline AI).
 
 2. **Grounded AI Analysis with Explicit Uncertainty (`POST /v1/check`)**
-   - **Automatic PII Redaction:** Masks Aadhaar, PAN, OTP/PIN, UPI VPAs, payment cards, bank accounts, phone numbers, and emails *before* any external AI call or family summary.
+   - **Privacy:** Masks common formats for Aadhaar, PAN, OTP/PIN, UPI IDs, payment cards, bank accounts, phone numbers, and emails. The message checker excludes URLs from the text sent to Gemini and shares its own summary with family. Use the synthetic examples for demos and remove real sensitive information before pasting.
    - **Multi-Link Inspection:** Extracts and evaluates up to 5 embedded links per message (preventing a benign first link from hiding a malicious second link) and reports partial coverage when more than 5 links are present.
-   - **Structured AI + Deterministic Policy:** Uses local ML classifiers (XGBoost URL model + TF-IDF text model), Hindi/Hinglish scam rules, and a bounded Gemini structured extraction call to extract the **requested action** and **quoted evidence** (strictly validated as verbatim substrings of the input to prevent hallucination).
+   - **ML and evidence:** XGBoost and TF-IDF models work with local-language rules to produce the verdict and explanation. When configured, Gemini can suggest extra quotes. Satark checks each quote against the redacted message before showing it.
    - **Honest Uncertainty & Evidence Separation:** Separates **Text & Link Evidence** from **External Checks**. Unperformed checks (live website fetch, sender identity, or unavailable cloud AI) explicitly report **`Could not verify` / `पुष्टि नहीं हो सकी`**. Low-risk messages use honest wording (**"No clear red flags found" / "कोई स्पष्ट खतरा नहीं मिला"**) and never claim a sender or site is verified.
 
 3. **Spoken Hindi Audio & Family Handoff (`POST /v1/guardian/share`, `GET /family/{id}`)**
@@ -34,7 +30,7 @@
 ## 🏗️ Architecture & Tech Stack
 
 - **Web Frontend:** Lightweight, accessible mobile-first HTML/CSS/Vanilla JS served directly by FastAPI (`backend/app/web/index.html`, `family.html`).
-- **Backend API:** FastAPI (`0.168.4`) + Starlette (`1.11.2`) + Pydantic v2, with sliding-window rate limiting, narrow CORS policy, and security headers.
+- **Backend API:** FastAPI (`0.168.4`) + Starlette (`1.11.2`) + Pydantic v2, with pinned dependencies in `backend/requirements.txt`.
 - **AI / ML Engine:**
   - Local `scikit-learn` TF-IDF text classifier + `XGBoost` lexical URL classifier (`backend/app/services/fusion.py`).
   - Hindi / Hinglish / Devanagari rule & highlight extractor (`backend/app/services/message_check.py`).
@@ -51,7 +47,7 @@
 |---|---|---|
 | **Hindi-first message check (`/v1/check`)** | ✅ Real (End-to-End) | Runs real local ML models, Hindi/Hinglish rules, multi-link lexical/brand/blocklist checks, and bounded Gemini extraction when `GEMINI_API_KEY` is set. |
 | **Cloud AI fallback** | ✅ Explicit Fallback | When `GEMINI_API_KEY` is unset or times out, falls back cleanly to local ML + rules and marks `ai_language_analysis` as `could_not_verify`. |
-| **Live website fetch / sender identity** | ⚠️ Disabled by default in public MVP | Marked explicitly as `could_not_verify` in every response to prevent SSRF exposure and avoid false verification claims. |
+| **Live website fetch / sender identity** | ⚠️ Outside the web message checker | The `/v1/check` endpoint reports both checks as `could_not_verify`. The Flutter companion has separate experimental analysis flows. |
 | **Spoken Hindi warning & Replay** | ✅ Real | Uses `/v1/copilot/tts` (`gTTS`) with browser Web Speech API fallback. |
 | **Guardian acknowledgment (`/family/{id}`)** | ✅ Real (SQLite) | Expiring (24h), revocable link with real observed `viewed` and `acknowledged` timestamps. |
 | **Voice call audio transcription (`/v1/analyze/voice`)** | ⚠️ Requires `GEMINI_API_KEY` | Returns `503 transcription_unavailable` when offline/unconfigured — never fabricates a transcript. |
@@ -85,8 +81,10 @@ pytest tests/ -v
 uvicorn app.main:app --host 0.0.0.0 --port 8000
 ```
 - Open **Hindi-first Web App:** `http://localhost:8000/` (or `/app`)
-- Verify health & real model readiness: `http://localhost:8000/health`
+- Check `http://localhost:8000/health` for `models_loaded: true`.
 - Interactive API docs: `http://localhost:8000/docs`
+
+For a local demo, try **Fake SBI KYC**, **Ordinary Bank Alert**, and **Electricity Scam (Marathi)** under the sample buttons. Open the family link in a second browser window and choose **I’ll call you**. The [two-minute demo script](docs/demo_script.md) walks through the flow.
 
 ---
 

@@ -1,8 +1,19 @@
+import json
+
+import httpx
+import pytest
 from fastapi.testclient import TestClient
 from app.main import app
+from app.config import settings
+from app.routers import guardian
 from app.services.redact import redact_pii
 
 client = TestClient(app)
+
+@pytest.fixture(autouse=True)
+def local_demo(monkeypatch, tmp_path):
+    monkeypatch.setattr(settings, "GEMINI_API_KEY", "")
+    monkeypatch.setattr(guardian, "_DB_PATH", tmp_path / "guardian_shares.db")
 
 
 def test_hindi_first_hinglish_scam_check():
@@ -17,6 +28,8 @@ def test_hindi_first_hinglish_scam_check():
     assert data["verdict_hi"]
     assert data["spoken_hindi"]
     assert data["one_next_step_hi"]
+    assert "KYC/PAN" in data["requested_action_en"]
+    assert not any(item["tag"] == "remote_access" for item in data["text_evidence"])
     assert len(data["quoted_evidence"]) > 0
     # Every quoted evidence string must appear in the redacted input
     redacted_lower = redact_pii(msg).lower()
@@ -42,6 +55,86 @@ def test_benign_bank_alert_honest_low_risk_wording():
     assert data["verdict_code"] == "no_red_flags"
     assert "कोई स्पष्ट खतरा नहीं मिला" in data["verdict_hi"]
     assert "No clear red flags found" in data["verdict_en"]
+
+@pytest.mark.parametrize("message", [
+    "Your electricity bill is available. No payment is due.",
+    "आपका बिजली बिल तैयार है। कोई भुगतान बाकी नहीं है।",
+    "तुमचे वीज बिल तयार आहे.",
+])
+def test_ordinary_bill_is_informational(message):
+    response = client.post("/v1/check", json={"text": message})
+    assert response.status_code == 200
+    data = response.json()
+    assert data["verdict_code"] == "no_red_flags"
+    assert data["requested_action_en"] == "Appears to be an informational electricity bill notice"
+
+
+def test_remote_app_reference_is_not_an_install_request():
+    response = client.post("/v1/check", json={
+        "text": "Our IT training explains how AnyDesk works. Do not install it.",
+    })
+    assert response.status_code == 200
+    data = response.json()
+    assert data["verdict_code"] != "high_risk"
+    assert not any(item["tag"] == "remote_access" for item in data["text_evidence"])
+
+
+def test_otp_notice_masks_the_code_without_inventing_a_request():
+    response = client.post("/v1/check", json={
+        "text": "123456 is your sign-in OTP. Never share this code.",
+    })
+    assert response.status_code == 200
+    data = response.json()
+    assert data["pii_redacted"] is True
+    assert "123456" not in response.text
+    assert not any(item["tag"] == "credential_request" for item in data["text_evidence"])
+    assert "share an OTP" not in data["requested_action_en"]
+    assert redact_pii("ओटीपी: १२३४५६") == "ओटीपी: [OTP_MASKED]"
+
+
+def test_oversized_message_is_rejected_instead_of_silently_cropped():
+    response = client.post("/v1/check", json={"text": "message " * 510})
+    assert response.status_code == 413
+
+
+def test_unreadable_link_reports_partial_coverage():
+    response = client.post("/v1/check", json={"text": "See https://[example.invalid"})
+    assert response.status_code == 200
+    data = response.json()
+    assert data["links_total"] == 1
+    assert data["links_analyzed"] == 0
+    assert data["partial_link_coverage"] is True
+    assert data["verdict_code"] == "be_careful"
+
+
+@pytest.mark.parametrize("cloud_reply, expected_status", [
+    ({"quoted_evidence": ["PAN update", "invented phrase"]}, "gemini_structured"),
+    ({"quoted_evidence": "PAN update"}, "local_fallback"),
+])
+def test_cloud_evidence_is_validated_and_receives_redacted_text(
+    monkeypatch, cloud_reply, expected_status,
+):
+    monkeypatch.setattr(settings, "GEMINI_API_KEY", "test-key")
+
+    async def reply(self, url, *, params, json):
+        prompt = json["contents"][0]["parts"][0]["text"]
+        assert "[OTP_MASKED]" in prompt
+        assert "123456" not in prompt
+        assert "https://example.test" not in prompt
+        return httpx.Response(200, request=httpx.Request("POST", url), json={
+            "candidates": [{"content": {"parts": [{"text": encoded_reply}]}}],
+        })
+
+    encoded_reply = json.dumps(cloud_reply)
+    monkeypatch.setattr(httpx.AsyncClient, "post", reply)
+    response = client.post("/v1/check", json={
+        "text": "PAN update karein: https://example.test/form. 123456 is your sign-in OTP.",
+    })
+    assert response.status_code == 200
+    data = response.json()
+    assert data["ai_status"] == expected_status
+    assert ("PAN update" in data["quoted_evidence"]) == (expected_status == "gemini_structured")
+    assert "invented phrase" not in data["quoted_evidence"]
 
 
 def test_multi_link_second_malicious_url_not_overshadowed():
@@ -184,6 +277,7 @@ def test_pwa_manifest_share_target_and_sw():
     assert m.status_code == 200
     manifest = m.json()
     assert manifest["share_target"]["action"] == "/app"
+    assert manifest["share_target"]["method"] == "POST"
     assert manifest["share_target"]["params"]["text"] == "text"
     assert manifest["share_target"]["params"]["url"] == "url"
 
@@ -194,3 +288,11 @@ def test_pwa_manifest_share_target_and_sw():
     icon = client.get("/icon.svg")
     assert icon.status_code == 200
     assert "image/svg+xml" in icon.headers["content-type"]
+
+
+def test_shared_message_is_prefilled_for_review():
+    response = client.post("/app", data={"title": "Notice", "text": "Use <example> & review."})
+    assert response.status_code == 200
+    assert response.headers["cache-control"] == "no-store"
+    assert "Notice Use &lt;example&gt; &amp; review.</textarea>" in response.text
+    assert "<!-- SHARED_MESSAGE -->" not in client.get("/app").text

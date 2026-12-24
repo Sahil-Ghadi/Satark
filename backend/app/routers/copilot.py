@@ -5,6 +5,7 @@ from fastapi import APIRouter, HTTPException, Query
 from fastapi.responses import StreamingResponse
 from gtts import gTTS
 from pydantic import BaseModel, Field
+from starlette.concurrency import run_in_threadpool
 
 from app.agent.copilot import generate_vernacular_voice_verdict, process_copilot_command
 
@@ -42,7 +43,7 @@ class CopilotResponse(BaseModel):
 
 
 class TtsRequest(BaseModel):
-    text: str = Field(..., description="Text or vernacular verdict to synthesize into natural voice")
+    text: str = Field(..., max_length=1000, description="Text or vernacular verdict to read aloud")
     lang: str = Field(default="en", description="Language: 'en' for English, 'hi' for Hindi / Hinglish")
 
 
@@ -86,13 +87,13 @@ async def chat_with_copilot(payload: CopilotRequest):
 
 @router.get("/tts")
 async def stream_vernacular_tts(
-    text: str = Query(..., description="The vernacular warning text to vocalize"),
+    text: str = Query(..., max_length=1000, description="The vernacular warning text to vocalize"),
     lang: str = Query("hi", description="Spoken language: 'hi' (Hindi), 'mr' (Marathi), or 'en' (English)"),
 ):
     """Streams natural, high-fidelity spoken vernacular audio (MP3) for elderly and family defense."""
     clean_text = text.strip()
     if not clean_text:
-        clean_text = "Savdhaan! PhishGuard AI Security Alert."
+        clean_text = "Savdhaan! Satark Security Alert."
 
     lang_lower = lang.lower()
     if lang_lower.startswith("mr"):
@@ -104,20 +105,20 @@ async def stream_vernacular_tts(
 
     try:
         fp = io.BytesIO()
-        tts = gTTS(text=clean_text, lang=valid_lang, slow=False)
-        tts.write_to_fp(fp)
+        tts = gTTS(text=clean_text, lang=valid_lang, slow=False, timeout=(2, 3))
+        await run_in_threadpool(tts.write_to_fp, fp)
         fp.seek(0)
         return StreamingResponse(
             fp,
             media_type="audio/mpeg",
             headers={
                 "Content-Disposition": f'inline; filename="voice_verdict_{valid_lang}.mp3"',
-                "Cache-Control": "public, max-age=86400",
+                "Cache-Control": "no-store",
             },
         )
     except Exception as e:
-        logger.error("TTS generation error: %s", e)
-        raise HTTPException(status_code=500, detail=f"TTS audio synthesis failed: {str(e)}")
+        logger.warning("TTS generation unavailable (%s)", type(e).__name__)
+        raise HTTPException(status_code=503, detail="Server read-aloud is unavailable.") from e
 
 
 @router.post("/tts")

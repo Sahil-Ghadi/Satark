@@ -114,7 +114,7 @@ class _MetricsScreenState extends ConsumerState<MetricsScreen> {
                       ),
                       SizedBox(height: 6),
                       Text(
-                        "Continuously evaluated on domain-disjoint test datasets and adversarial evasive attack patterns.",
+                        "Results from a development dataset and synthetic challenge examples.",
                         style: TextStyle(color: Color(0xFFCCCCCC), fontSize: 13, height: 1.4),
                       ),
                     ],
@@ -127,9 +127,9 @@ class _MetricsScreenState extends ConsumerState<MetricsScreen> {
                   children: [
                     Expanded(
                       child: _MetricCard(
-                        title: "Fraud Detection Rate",
+                        title: "Phishing Recall",
                         value: "${(fraudRate * 100).toStringAsFixed(1)}%",
-                        subtitle: "Recall on Phishing Class",
+                        subtitle: "On the development test split",
                         color: AppColors.safe,
                         icon: Icons.security_rounded,
                       ),
@@ -238,7 +238,7 @@ class _MetricsScreenState extends ConsumerState<MetricsScreen> {
                               Icon(Icons.grid_on_rounded, color: AppColors.primary, size: 20),
                               SizedBox(width: 10),
                               Text(
-                                "Confusion Matrix (Domain-Disjoint)",
+                                "Confusion Matrix (Development Split)",
                                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                               ),
                             ],

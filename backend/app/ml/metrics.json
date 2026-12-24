@@ -41,5 +41,5 @@
     "caught": 50,
     "evasion_rate": 0.0
   },
-  "dataset_split": "Domain-Disjoint Stratified 75/25"
+  "dataset_split": "Random row split (75/25), development evaluation"
 }

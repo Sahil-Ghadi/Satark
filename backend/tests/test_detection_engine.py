@@ -184,9 +184,15 @@ def test_qr_analysis():
     assert data["risk_score"] >= 0.25
 
 
-def test_deepscan_streaming():
+def test_deepscan_streaming(monkeypatch):
     """Verify /deepscan returns SSE stream with checklist steps."""
-    response = client.post("/v1/deepscan", json={"scan_id": "test_123", "url": "http://sbi-kyc-pan-update.com/login.php"})
+    url = "https://example.test"
+    monkeypatch.setattr("app.agent.graph.tool_unshorten_and_trace", AsyncMock(return_value=([url], url)))
+    monkeypatch.setattr("app.agent.graph.tool_whois_lookup", AsyncMock(return_value={"estimated_age_days": 365}))
+    monkeypatch.setattr("app.agent.graph.tool_ssl_inspect", lambda _: {"valid": True})
+    monkeypatch.setattr("app.agent.graph.tool_fetch_page_static", AsyncMock(return_value={}))
+    monkeypatch.setattr("app.agent.graph.tool_blocklist_lookup", lambda _: (False, None))
+    response = client.post("/v1/deepscan", json={"scan_id": "test_123", "url": url})
     assert response.status_code == 200
     assert "text/event-stream" in response.headers.get("content-type", "")
     content = response.text

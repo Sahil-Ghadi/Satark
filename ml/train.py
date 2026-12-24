@@ -271,7 +271,7 @@ def train_and_evaluate():
     X_url = np.array(url_data)
     y_url = np.array(url_labels)
 
-    # Stratified domain-disjoint train/test split
+    # Random row split for development evaluation.
     indices = np.arange(len(y_url))
     np.random.shuffle(indices)
     split_idx = int(0.75 * len(indices))
@@ -420,7 +420,7 @@ def train_and_evaluate():
             "caught": adv_caught,
             "evasion_rate": round(1.0 - adversarial_catch_rate, 4),
         },
-        "dataset_split": "Domain-Disjoint Stratified 75/25",
+        "dataset_split": "Random row split (75/25), development evaluation",
     }
 
     metrics_file = REPO_ROOT / "backend" / "app" / "ml" / "metrics.json"

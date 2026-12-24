@@ -88,17 +88,28 @@ async def test_copilot_chat_returns_voice_verdict():
 
 
 @pytest.mark.asyncio
-async def test_copilot_tts_streaming_audio():
-    """Validates /v1/copilot/tts returns audio/mpeg binary stream."""
+async def test_copilot_tts_streaming_audio(monkeypatch):
+    """Check the response contract without calling the speech provider."""
+    provider_result = b"fixture audio response"
+
+    class FakeTTS:
+        def __init__(self, *, text, lang, slow, timeout):
+            assert text and lang == "hi"
+
+        def write_to_fp(self, fp):
+            fp.write(provider_result)
+
+    monkeypatch.setattr("app.routers.copilot.gTTS", FakeTTS)
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://test") as client:
-        res = await client.get(
+        res = await client.post(
             "/v1/copilot/tts",
-            params={
+            json={
                 "text": "Savdhaan! Yeh message nakli SBI KYC ka hai.",
                 "lang": "hi",
             },
         )
         assert res.status_code == 200
         assert res.headers["content-type"].startswith("audio/mpeg")
-        assert len(res.content) > 1000
+        assert res.headers["cache-control"] == "no-store"
+        assert res.content == provider_result

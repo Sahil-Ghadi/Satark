@@ -135,7 +135,7 @@ async def check_message(payload: MessageCheckRequest):
     if not cleaned:
         raise HTTPException(status_code=400, detail="Please paste a message to check.")
     if len(cleaned) > settings.MAX_MESSAGE_CHARS:
-        cleaned = cleaned[: settings.MAX_MESSAGE_CHARS]
+        raise HTTPException(status_code=413, detail="The message is too long to check in full.")
 
     result = await analyze_hindi_first_message(
         raw_text=cleaned,

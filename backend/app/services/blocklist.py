@@ -1,9 +1,8 @@
 import hashlib
 import time
 from typing import Any, Dict, Optional, Tuple
-import tldextract
-
 from app.config import settings
+from app.services.url_normalize import extract_domain_parts
 
 # In-memory fast cache of blocklisted domains
 # key: domain_hash, value: dict
@@ -32,7 +31,7 @@ def extract_domain(url_or_domain: str) -> str:
     clean = url_or_domain.strip().lower()
     if not clean.startswith(("http://", "https://")):
         clean = "https://" + clean
-    extracted = tldextract.extract(clean)
+    extracted = extract_domain_parts(clean)
     if extracted.domain and extracted.suffix:
         return f"{extracted.domain}.{extracted.suffix}".lower()
     return extracted.domain.lower() if extracted.domain else clean

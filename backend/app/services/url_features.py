@@ -2,11 +2,10 @@ import math
 import re
 from typing import Any, Dict, Optional, Union
 from urllib.parse import urlparse
-import tldextract
 import numpy as np
 
 from app.services.brand_check import check_brand_impersonation
-from app.services.url_normalize import is_shortener_host
+from app.services.url_normalize import extract_domain_parts, is_shortener_host
 
 # Suspicious keywords frequently observed in phishing attacks
 SUSPICIOUS_KEYWORDS = [
@@ -41,7 +40,7 @@ def extract_url_features(url: str) -> Dict[str, Union[float, int, bool]]:
         clean_url = "http://" + clean_url
 
     parsed = urlparse(clean_url)
-    extracted = tldextract.extract(clean_url)
+    extracted = extract_domain_parts(clean_url)
 
     hostname = parsed.hostname or ""
     path = parsed.path or ""

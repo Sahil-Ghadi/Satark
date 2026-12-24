@@ -1,6 +1,6 @@
 from typing import Dict, List, Optional, Tuple
 from urllib.parse import urlparse
-import tldextract
+from app.services.url_normalize import extract_domain_parts
 
 # Canonical brand directory: name -> primary legitimate domains
 TRUSTED_BRANDS: Dict[str, List[str]] = {
@@ -97,7 +97,7 @@ def check_brand_impersonation(url_or_domain: str) -> Tuple[Optional[str], bool, 
     if not target.startswith(("http://", "https://")):
         target = "https://" + target
 
-    extracted = tldextract.extract(target)
+    extracted = extract_domain_parts(target)
     domain_part = extracted.domain.lower()
     subdomain_part = extracted.subdomain.lower()
     full_registered_domain = f"{extracted.domain}.{extracted.suffix}".lower()
@@ -112,7 +112,7 @@ def check_brand_impersonation(url_or_domain: str) -> Tuple[Optional[str], bool, 
         # Check if actual domain or registered domain matches any official domain
         is_official = False
         for off_d in official_domains:
-            off_extracted = tldextract.extract("https://" + off_d)
+            off_extracted = extract_domain_parts("https://" + off_d)
             off_reg_domain = f"{off_extracted.domain}.{off_extracted.suffix}".lower()
             if full_registered_domain == off_reg_domain:
                 is_official = True
@@ -130,7 +130,7 @@ def check_brand_impersonation(url_or_domain: str) -> Tuple[Optional[str], bool, 
         primary_domain = official_domains[0]
         brand_keys = []
         for off_d in official_domains:
-            key = tldextract.extract("https://" + off_d).domain.lower()
+            key = extract_domain_parts("https://" + off_d).domain.lower()
             if key and key not in brand_keys:
                 brand_keys.append(key)
 

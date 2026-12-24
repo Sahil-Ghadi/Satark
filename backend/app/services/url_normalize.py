@@ -3,6 +3,9 @@ import urllib.parse
 from typing import Any, Dict, List
 import tldextract
 
+# Lexical checks use the public suffix snapshot shipped with tldextract.
+extract_domain_parts = tldextract.TLDExtract(cache_dir=None, suffix_list_urls=())
+
 SHORTENER_DOMAINS = {
     "bit.ly", "tinyurl.com", "goo.gl", "t.co", "is.gd", "buff.ly",
     "ow.ly", "cutt.ly", "rebrand.ly", "tiny.cc", "qr.ae"
@@ -13,7 +16,7 @@ def registered_domain_of(url: str) -> str:
     """Extracts registered domain (e.g. sbi-kyc-pan-update.com)."""
     if not url:
         return ""
-    extracted = tldextract.extract(url)
+    extracted = extract_domain_parts(url)
     return f"{extracted.domain}.{extracted.suffix}" if extracted.suffix else extracted.domain
 
 

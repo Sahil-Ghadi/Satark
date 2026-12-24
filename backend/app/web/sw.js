@@ -1,4 +1,4 @@
-const CACHE_NAME = 'phishguard-bharat-v1';
+const CACHE_NAME = 'satark-bharat-v2';
 const SHELL_ASSETS = ['/', '/app', '/manifest.json', '/icon.svg'];
 
 self.addEventListener('install', (event) => {
@@ -21,7 +21,7 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname.startsWith('/v1/') || event.request.method !== 'GET') {
     return;
   }
-  // For shared Android intents (/app?text=...), serve the cached /app shell if offline
+  // Serve the cached app shell when offline.
   if (url.pathname === '/app' || url.pathname === '/') {
     event.respondWith(
       fetch(event.request).catch(() => caches.match('/app'))

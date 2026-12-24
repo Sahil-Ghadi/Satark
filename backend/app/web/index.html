@@ -330,7 +330,7 @@
         <label class="field-label" for="msg-input" id="t-input-label">
           संदेश यहाँ पेस्ट करें (SMS, WhatsApp या लिंक):
         </label>
-        <textarea id="msg-input" placeholder="उदाहरण: आपका SBI KYC बंद हो जाएगा, तुरंत लिंक खोलें..."></textarea>
+        <textarea id="msg-input" placeholder="उदाहरण: आपका SBI KYC बंद हो जाएगा, तुरंत लिंक खोलें..."><!-- SHARED_MESSAGE --></textarea>
 
         <div class="row">
           <button type="button" class="btn btn-secondary" onclick="pasteFromClipboard()" id="t-btn-paste">📋 पेस्ट करें</button>
@@ -345,7 +345,7 @@
         </div>
 
         <p class="muted" style="margin: 10px 0 0;" id="t-privacy-note">
-          🔒 गोपनीयता: OTP, आधार, PAN, कार्ड या फ़ोन नंबर अपने-आप छुपा दिए जाते हैं।
+          🔒 असली OTP, आधार या बैंक की जानकारी हटाकर ही संदेश पेस्ट करें।
         </p>
 
         <div class="samples-title" id="t-samples-title">अभ्यास के लिए नकली (Sample) संदेश आज़माएँ:</div>
@@ -459,6 +459,7 @@
     let currentLang = 'hi';
     let lastResult = null;
     let currentAudio = null;
+    let audioUrl = null;
     let guardianState = null;
     let statusPollTimer = null;
 
@@ -473,7 +474,9 @@
         clear: '✕ साफ़ करें',
         check: '🔍 संदेश जाँचें',
         checking: '⏳ जाँच हो रही है...',
-        privacy: '🔒 गोपनीयता: OTP, आधार, PAN, कार्ड या फ़ोन नंबर अपने-आप छुपा दिए जाते हैं।',
+        privacy: '🔒 असली OTP, आधार या बैंक की जानकारी हटाकर ही संदेश पेस्ट करें।',
+        tooLong: 'संदेश बहुत लंबा है। कृपया एक बार में एक संदेश या उसका संदिग्ध हिस्सा पेस्ट करें।',
+        networkError: 'सर्वर से संपर्क नहीं हो सका। दोबारा कोशिश करें या नीचे की ऑफ़लाइन गाइड देखें।',
         samplesTitle: 'अभ्यास के लिए नकली (Sample) संदेश आज़माएँ:',
         nextStepLabel: 'अगला कदम (One Next Step):',
         speak: '🔊 हिंदी में सुनें / Replay',
@@ -513,7 +516,9 @@
         clear: '✕ पुसा',
         check: '🔍 संदेश तपासा',
         checking: '⏳ तपासणी सुरू आहे...',
-        privacy: '🔒 गोपनीयता: OTP, आधार, PAN, कार्ड व फोन नंबर आपोआप लपवले जातात.',
+        privacy: '🔒 खरा OTP, आधार किंवा बँकेची माहिती काढून मग संदेश पेस्ट करा.',
+        tooLong: 'संदेश खूप मोठा आहे. एकावेळी एक संदेश किंवा त्याचा संशयास्पद भाग पेस्ट करा.',
+        networkError: 'सर्व्हरशी संपर्क झाला नाही. पुन्हा प्रयत्न करा किंवा खालील ऑफलाइन मार्गदर्शक पाहा.',
         samplesTitle: 'सरावासाठी नमुना (Sample) संदेश वापरून पहा:',
         nextStepLabel: 'पुढचे पाऊल (One Next Step):',
         speak: '🔊 मराठीत ऐका / Replay',
@@ -553,7 +558,9 @@
         clear: '✕ Clear',
         check: '🔍 Check Message',
         checking: '⏳ Checking...',
-        privacy: '🔒 Privacy: OTP, Aadhaar, PAN, card, and phone numbers are masked automatically.',
+        privacy: '🔒 Remove any real OTP, Aadhaar or banking details before pasting.',
+        tooLong: 'This message is too long. Paste one message or the suspicious part.',
+        networkError: 'Satark could not reach the server. Retry or use the offline checklist below.',
         samplesTitle: 'Try labeled synthetic sample messages:',
         nextStepLabel: 'One Clear Next Step:',
         speak: '🔊 Read Aloud / Replay',
@@ -688,6 +695,8 @@
       const btn = document.getElementById('btn-check');
       btn.disabled = true;
       btn.textContent = I18N[currentLang].checking;
+      lastResult = null;
+      document.getElementById('result-card').classList.add('hidden');
       document.getElementById('error-box').classList.add('hidden');
       document.getElementById('family-panel').classList.add('hidden');
       document.getElementById('guardian-active').classList.add('hidden');
@@ -704,9 +713,8 @@
           body: JSON.stringify({ text, lang: currentLang }),
           signal: controller.signal,
         });
-        clearTimeout(timeoutId);
         if (!res.ok) {
-          throw new Error('HTTP ' + res.status);
+          throw new Error(res.status === 413 || res.status === 422 ? 'tooLong' : 'networkError');
         }
         const data = await res.json();
         lastResult = data;
@@ -714,13 +722,11 @@
         document.getElementById('result-card').classList.remove('hidden');
         document.getElementById('result-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
       } catch (err) {
-        clearTimeout(timeoutId);
-        document.getElementById('result-card').classList.add('hidden');
         document.getElementById('error-box').classList.remove('hidden');
-        document.getElementById('error-msg').textContent = currentLang === 'hi'
-          ? 'नेटवर्क धीमा है या सर्वर से संपर्क नहीं हो सका। आप नीचे दी गई ऑफ़लाइन गाइड देखकर सावधानी बरत सकते हैं।'
-          : 'The connection timed out or the server is unreachable. You can retry or use the offline safety checklist below.';
+        document.getElementById('error-msg').textContent =
+          I18N[currentLang][err.message === 'tooLong' ? 'tooLong' : 'networkError'];
       } finally {
+        clearTimeout(timeoutId);
         btn.disabled = false;
         btn.textContent = I18N[currentLang].check;
       }
@@ -782,16 +788,16 @@
       const linksWrap = document.getElementById('links-wrap');
       const linksList = document.getElementById('links-list');
       linksList.innerHTML = '';
-      if (data.link_findings && data.link_findings.length > 0) {
+      if (data.links_total > 0) {
         linksWrap.classList.remove('hidden');
         const pNote = document.getElementById('partial-links-note');
         if (data.partial_link_coverage) {
           pNote.classList.remove('hidden');
           pNote.textContent = currentLang === 'mr'
-            ? `संदेशात ${data.links_total} लिंक आढळल्या; पहिल्या ${data.links_analyzed} तपासल्या.`
+            ? `संदेशात ${data.links_total} लिंक आढळल्या; त्यापैकी ${data.links_analyzed} तपासल्या.`
             : (currentLang === 'hi'
-              ? `संदेश में ${data.links_total} लिंक मिले; पहले ${data.links_analyzed} की जाँच की गई।`
-              : `${data.links_total} links found; analyzed the first ${data.links_analyzed}.`);
+              ? `संदेश में ${data.links_total} लिंक मिले; उनमें से ${data.links_analyzed} की जाँच की गई।`
+              : `Checked ${data.links_analyzed} out of ${data.links_total} links found.`);
         } else {
           pNote.classList.add('hidden');
         }
@@ -834,6 +840,8 @@
 
     async function speakVerdict() {
       if (!lastResult) return;
+      const btn = document.getElementById('btn-speak');
+      btn.disabled = true;
       const text = currentLang === 'mr'
         ? (lastResult.spoken_marathi || lastResult.spoken_hindi)
         : (currentLang === 'hi' ? lastResult.spoken_hindi : lastResult.spoken_english);
@@ -845,34 +853,55 @@
         currentAudio.pause();
         currentAudio = null;
       }
+      if (audioUrl) {
+        URL.revokeObjectURL(audioUrl);
+        audioUrl = null;
+      }
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
 
+      const showUnavailable = () => {
+        statusEl.textContent = currentLang === 'mr'
+          ? 'या फोनवर मराठी आवाज उपलब्ध नाही — कृपया वर दिलेला सल्ला वाचा.'
+          : (currentLang === 'hi'
+            ? 'इस फ़ोन पर हिंदी आवाज़ उपलब्ध नहीं है — कृपया ऊपर लिखा संदेश पढ़ें।'
+            : 'Audio playback is unavailable on this device — please read the written advice above.');
+      };
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 5500);
       try {
-        const ttsUrl = '/v1/copilot/tts?lang=' + encodeURIComponent(currentLang) + '&text=' + encodeURIComponent(text);
-        currentAudio = new Audio(ttsUrl);
+        const response = await fetch('/v1/copilot/tts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ lang: currentLang, text }),
+          signal: controller.signal,
+        });
+        if (!response.ok) throw new Error('Audio unavailable');
+        audioUrl = URL.createObjectURL(await response.blob());
+        currentAudio = new Audio(audioUrl);
         await currentAudio.play();
         currentAudio.onended = () => { statusEl.classList.add('hidden'); };
         return;
       } catch (_) {
-        // Fallback to browser Web Speech API
+        if (audioUrl) {
+          URL.revokeObjectURL(audioUrl);
+          audioUrl = null;
+        }
+        if ('speechSynthesis' in window) {
+          try {
+            const utter = new SpeechSynthesisUtterance(text);
+            utter.lang = currentLang === 'mr' ? 'mr-IN' : (currentLang === 'hi' ? 'hi-IN' : 'en-IN');
+            utter.rate = 0.9;
+            utter.onend = () => { statusEl.classList.add('hidden'); };
+            utter.onerror = showUnavailable;
+            window.speechSynthesis.speak(utter);
+            return;
+          } catch (_) {}
+        }
+        showUnavailable();
+      } finally {
+        clearTimeout(timeoutId);
+        btn.disabled = false;
       }
-
-      if ('speechSynthesis' in window) {
-        try {
-          window.speechSynthesis.cancel();
-          const utter = new SpeechSynthesisUtterance(text);
-          utter.lang = currentLang === 'mr' ? 'mr-IN' : (currentLang === 'hi' ? 'hi-IN' : 'en-IN');
-          utter.rate = 0.9;
-          utter.onend = () => { statusEl.classList.add('hidden'); };
-          window.speechSynthesis.speak(utter);
-          return;
-        } catch (_) {}
-      }
-
-      statusEl.textContent = currentLang === 'mr'
-        ? 'या फोनवर मराठी आवाज उपलब्ध नाही — कृपया वर दिलेला सल्ला वाचा.'
-        : (currentLang === 'hi'
-          ? 'इस फ़ोन पर हिंदी आवाज़ उपलब्ध नहीं है — कृपया ऊपर लिखा संदेश पढ़ें।'
-          : 'Audio playback is unavailable on this device — please read the written advice above.');
     }
 
     function toggleFamilyPanel() {
@@ -999,7 +1028,7 @@
       });
     }
 
-    // Handle Android Web Share Target (Share -> PhishGuard from WhatsApp/SMS)
+    // Accept incoming messages from previously installed versions of the share target.
     function handleIncomingWebShare() {
       const params = new URLSearchParams(window.location.search);
       const parts = [params.get('title'), params.get('text'), params.get('url')]
@@ -1012,7 +1041,6 @@
         if (window.history && window.history.replaceState) {
           window.history.replaceState({}, document.title, window.location.pathname);
         }
-        checkMessage();
       }
     }
 
