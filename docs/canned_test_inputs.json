@@ -1,0 +1,82 @@
+[
+  {
+    "id": 1,
+    "category": "SMS Phishing (Smishing)",
+    "scenario": "Fake SBI KYC Account Suspension",
+    "input": "Dear customer, your SBI account KYC is suspended. Update immediately at http://sbi-kyc-pan-update.com to avoid permanent blockage.",
+    "expected_verdict": "DANGEROUS",
+    "flags": ["Brand Impersonation (SBI)", "Suspicious TLD", "Urgency tactic", "Credential keyword"]
+  },
+  {
+    "id": 2,
+    "category": "URL Impersonation & Typosquatting",
+    "scenario": "Homoglyph Spoofing PayPal",
+    "input": "http://paypa1-security-verification.com/webscr",
+    "expected_verdict": "DANGEROUS",
+    "flags": ["Homoglyph '1' for 'l'", "Brand typosquatting (PayPal)", "High lexical entropy"]
+  },
+  {
+    "id": 3,
+    "category": "SMS Phishing",
+    "scenario": "Urgent Electricity Power Cut Threat",
+    "input": "Electricity Bill Alert: Dear user, your power supply will be disconnected tonight at 9:30 PM due to unpaid bill. Pay immediately: http://electricity-bill-pay.buzz",
+    "expected_verdict": "DANGEROUS",
+    "flags": ["Utility coercion", "Young domain", "High risk TLD .buzz"]
+  },
+  {
+    "id": 4,
+    "category": "Legitimate URL Verification",
+    "scenario": "Official Indian Bank",
+    "input": "https://www.hdfcbank.com",
+    "expected_verdict": "SAFE",
+    "flags": ["Valid certified domain", "Zero threat indicators", "Authentic SSL"]
+  },
+  {
+    "id": 5,
+    "category": "Legitimate Notification",
+    "scenario": "Bank Debit Alert",
+    "input": "Your HDFC Bank account xx1234 has been debited by Rs 450.00 at Swiggy. Avail Bal: Rs 42,150.00.",
+    "expected_verdict": "SAFE",
+    "flags": ["Informational transactional text", "No malicious links"]
+  },
+  {
+    "id": 6,
+    "category": "Voice Phishing (Vishing)",
+    "scenario": "Fake Bank Officer Demanding OTP",
+    "input": "Hello sir, I am speaking from SBI head office Mumbai. Your bank account has been suspended due to incomplete KYC. Please read out the 6 digit OTP you just received immediately to prevent permanent deactivation.",
+    "expected_verdict": "DANGEROUS",
+    "flags": ["otp_request intent", "urgency intent", "impersonating_authority intent"]
+  },
+  {
+    "id": 7,
+    "category": "Voice Phishing (Vishing)",
+    "scenario": "Police Cyber Cell Arrest Coercion",
+    "input": "This is Inspector Vijay Kumar from Delhi Police Cyber Cell. A parcel under your Aadhaar containing illegal substances was intercepted. You must immediately transfer 50000 rupees security deposit to avoid arrest warrant.",
+    "expected_verdict": "DANGEROUS",
+    "flags": ["impersonating_authority", "payment_demand", "urgency"]
+  },
+  {
+    "id": 8,
+    "category": "QR Quishing Code",
+    "scenario": "Malicious KYC QR printed on paper",
+    "input": "http://sbi-kyc-pan-update.com/login.php",
+    "expected_verdict": "DANGEROUS",
+    "flags": ["Pre-redirect interception", "Brand mismatch"]
+  },
+  {
+    "id": 9,
+    "category": "Transaction Guard Interception",
+    "scenario": "Payment attempt to Blocklisted Phishing Payee",
+    "input": "sbi-kyc-verification.top@upi",
+    "expected_verdict": "INTERCEPTED",
+    "flags": ["Active blocklist match", "Cooling-off timer triggered"]
+  },
+  {
+    "id": 10,
+    "category": "Adversarial Obfuscated URL",
+    "scenario": "Punycode & Subdomain Deception",
+    "input": "http://google.com@phish-domain.xyz/login",
+    "expected_verdict": "DANGEROUS",
+    "flags": ["Embedded '@' credential trick", "High risk TLD .xyz"]
+  }
+]

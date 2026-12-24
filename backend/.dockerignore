@@ -1,0 +1,26 @@
+# Secrets & local env
+.env
+*.env
+*firebase-adminsdk*.json
+firebase-service-account.json
+*.example.json
+data/
+
+# Python caches & tests
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+tests/
+venv/
+.venv/
+
+# VCS & IDE
+.git/
+.vscode/
+.idea/
+*.DS_Store
+

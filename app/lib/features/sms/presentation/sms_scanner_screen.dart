@@ -186,7 +186,10 @@ class _SmsScannerScreenState extends ConsumerState<SmsScannerScreen> with Widget
     if (guardianNumber.isEmpty) return;
 
     final isDangerous = res.verdict == Verdict.dangerous;
-    final safeDomain = (res.registeredDomain ?? "unknown").replaceAll(".", "[.]");
+    final firstLinkHost = res.redirectChain.isNotEmpty
+        ? (Uri.tryParse(res.redirectChain.first)?.host ?? "unknown")
+        : "none";
+    final safeDomain = (firstLinkHost.isEmpty ? "unknown" : firstLinkHost).replaceAll(".", "[.]");
     final alertMsg =
         "[PhishGuard Family Summary] ${isDangerous ? 'HIGH RISK' : 'SUSPICIOUS'} message detected.\n"
         "Link domain (do not click): $safeDomain\n"
