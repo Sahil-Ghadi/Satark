@@ -42,14 +42,22 @@ class SatarkApi {
   VoidCallback? onUnavailable;
   final Dio dio;
   final String Function() baseUrl;
+  static const String _serviceKey = String.fromEnvironment(
+    'SATARK_SERVICE_KEY',
+    defaultValue: '',
+  );
   SatarkApi(this.baseUrl, {Dio? client})
     : dio =
           client ??
           Dio(
             BaseOptions(
-              connectTimeout: const Duration(seconds: 8),
-              receiveTimeout: const Duration(seconds: 35),
-              headers: {'Accept': 'application/json'},
+              connectTimeout: const Duration(seconds: 25),
+              sendTimeout: const Duration(seconds: 25),
+              receiveTimeout: const Duration(seconds: 65),
+              headers: {
+                'Accept': 'application/json',
+                if (_serviceKey.isNotEmpty) 'X-Service-Key': _serviceKey,
+              },
             ),
           );
   Future<Map<String, dynamic>> request(
@@ -104,7 +112,7 @@ class SatarkController extends ChangeNotifier {
   String language = 'hi';
   String server = const String.fromEnvironment(
     'SATARK_API_URL',
-    defaultValue: 'http://127.0.0.1:8000',
+    defaultValue: 'https://satark-bharat.onrender.com',
   );
   bool largeText = false;
   int retentionDays = 30;

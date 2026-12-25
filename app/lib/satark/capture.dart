@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,12 +7,12 @@ import 'package:flutter/services.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 
 import 'controller.dart';
 import 'models.dart';
+import 'platform_io.dart';
 import 'review.dart';
 import 'ui.dart';
 
@@ -53,6 +52,21 @@ class _QrPageState extends State<QrPage> with WidgetsBindingObserver {
   }
 
   Future<void> _permission(bool request) async {
+    if (kIsWeb) {
+      if (!request) return;
+      if (!mounted) return;
+      setState(() => _allowed = true);
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        if (mounted && !_done) {
+          try {
+            await _scanner.start();
+          } catch (_) {
+            if (mounted) setState(() => _allowed = false);
+          }
+        }
+      });
+      return;
+    }
     try {
       var status = await Permission.camera.status;
       if (request) status = await Permission.camera.request();
@@ -259,37 +273,14 @@ class _ScreenshotPageState extends State<ScreenshotPage> {
   Future<void> _recognize(String path) async {
     final c = AppScope.of(context);
     setState(() => _busy = true);
-    final latin = TextRecognizer(script: TextRecognitionScript.latin);
-    final devanagari = TextRecognizer(script: TextRecognitionScript.devanagiri);
     try {
-      if (await File(path).length() > 15 * 1024 * 1024) {
-        throw const FormatException('ocr_empty');
-      }
-      final image = InputImage.fromFilePath(path);
-      final english = (await latin.processImage(image)).text;
-      final native = defaultTargetPlatform == TargetPlatform.android
-          ? (await devanagari.processImage(image)).text
-          : '';
-      final primary = RegExp(r'[\u0900-\u097F]').hasMatch(native)
-          ? native
-          : english;
-      final lines = primary.split('\n');
-      if (primary == native) {
-        for (final line in english.split('\n')) {
-          if (line.trim().isNotEmpty &&
-              !primary.toLowerCase().contains(line.trim().toLowerCase())) {
-            lines.add(line);
-          }
-        }
-      }
+      final extracted = await extractScreenshotText(path);
       if (!mounted) return;
-      _text.text = lines.join('\n').trim();
+      _text.text = extracted;
       if (_text.text.isEmpty) toast(context, c.t('ocr_empty'));
     } catch (_) {
-      if (mounted) toast(context, c.t('ocr_empty'));
+      if (mounted) toast(context, c.t(kIsWeb ? 'web_ocr_note' : 'ocr_empty'));
     } finally {
-      await latin.close();
-      await devanagari.close();
       if (mounted) setState(() => _busy = false);
     }
   }
@@ -303,26 +294,28 @@ class _ScreenshotPageState extends State<ScreenshotPage> {
         children: [
           InfoBanner(
             icon: Icons.phonelink_lock_outlined,
-            text: c.t('ocr_intro'),
+            text: c.t(kIsWeb ? 'web_ocr_note' : 'ocr_intro'),
           ),
           const SizedBox(height: 16),
           Panel(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                OutlinedButton.icon(
-                  onPressed: _busy ? null : _pick,
-                  icon: const Icon(Icons.photo_library_outlined, size: 19),
-                  label: Text(c.t('choose_image')),
-                ),
-                if (_busy) ...[
-                  const SizedBox(height: 12),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(999),
-                    child: const LinearProgressIndicator(minHeight: 4),
+                if (!kIsWeb) ...[
+                  OutlinedButton.icon(
+                    onPressed: _busy ? null : _pick,
+                    icon: const Icon(Icons.photo_library_outlined, size: 19),
+                    label: Text(c.t('choose_image')),
                   ),
+                  if (_busy) ...[
+                    const SizedBox(height: 12),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(999),
+                      child: const LinearProgressIndicator(minHeight: 4),
+                    ),
+                  ],
+                  const SizedBox(height: 16),
                 ],
-                const SizedBox(height: 16),
                 TextField(
                   controller: _text,
                   minLines: 7,
@@ -446,7 +439,7 @@ class _VoicePageState extends State<VoicePage> {
     final c = AppScope.of(context);
     try {
       final files = await FilePicker.pickFiles(type: FileType.audio);
-      if (files.isEmpty || files.first.path == null || !mounted) return;
+      if (files.isEmpty || !mounted) return;
       final file = files.first;
       final extension = file.name.split('.').last.toLowerCase();
       final mime = {
@@ -459,9 +452,10 @@ class _VoicePageState extends State<VoicePage> {
         'opus': 'ogg',
         'mp4': 'mp4',
       }[extension];
-      if (mime == null || await File(file.path!).length() > 15 * 1024 * 1024) {
+      if (mime == null) {
         throw const FormatException('upload_audio');
       }
+      final multipart = await audioMultipartFromFile(file, mime);
       if (!mounted) return;
       if (!await confirm(
         context,
@@ -474,11 +468,7 @@ class _VoicePageState extends State<VoicePage> {
       setState(() => _busy = true);
       final data = FormData.fromMap({
         'lang': c.language,
-        'file': await MultipartFile.fromFile(
-          file.path!,
-          filename: file.name,
-          contentType: DioMediaType('audio', mime),
-        ),
+        'file': multipart,
       });
       final response = await c.api.request(
         '/v1/analyze/voice',
@@ -671,14 +661,16 @@ class _SmsPageState extends State<SmsPage> {
         children: [
           InfoBanner(
             icon: Icons.sms_outlined,
-            text: c.t('sms_intro'),
+            text: c.t(kIsWeb ? 'web_sms_note' : 'sms_intro'),
           ),
-          const SizedBox(height: 16),
-          FilledButton.icon(
-            onPressed: _busy ? null : _load,
-            icon: const Icon(Icons.mark_chat_read_outlined, size: 19),
-            label: Text(c.t('sms_permission')),
-          ),
+          if (!kIsWeb) ...[
+            const SizedBox(height: 16),
+            FilledButton.icon(
+              onPressed: _busy ? null : _load,
+              icon: const Icon(Icons.mark_chat_read_outlined, size: 19),
+              label: Text(c.t('sms_permission')),
+            ),
+          ],
           if (_busy) ...[
             const SizedBox(height: 12),
             ClipRRect(

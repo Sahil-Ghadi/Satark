@@ -119,10 +119,11 @@ async def security_and_rate_limit_middleware(request: Request, call_next):
     return response
 
 
-# Narrow CORS policy (configure CORS_ORIGINS in env for external frontend origins)
+# Narrow CORS policy (configure CORS_ORIGINS / CORS_ORIGIN_REGEX in env for external frontend origins)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.CORS_ORIGINS,
+    allow_origin_regex=settings.CORS_ORIGIN_REGEX or None,
     allow_credentials=False,
     allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
     allow_headers=["Content-Type", "Accept", "Authorization", "X-Service-Key", "X-Satark-Revoke-Token"],

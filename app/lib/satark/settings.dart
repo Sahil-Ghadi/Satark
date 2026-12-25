@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:permission_handler/permission_handler.dart';
 
@@ -23,6 +24,7 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   Future<void> _permissions() async {
+    if (kIsWeb) return;
     try {
       final watch =
           await DeviceBridge.invoke<bool>('getSmsMonitoring') ?? false;
@@ -176,58 +178,62 @@ class _SettingsPageState extends State<SettingsPage> {
                       : 'status_off',
                 ),
               ),
-              const Divider(height: 20),
-              _statusRow(
-                c.t('sms'),
-                _sms,
-                c.t(_sms ? 'status_granted' : 'status_not_granted'),
-              ),
-              const Divider(height: 20),
-              _statusRow(
-                c.t('qr'),
-                _camera,
-                c.t(_camera ? 'status_granted' : 'status_not_granted'),
-              ),
-              const Divider(height: 20),
-              _statusRow(
-                c.t('voice'),
-                _mic,
-                c.t(_mic ? 'status_granted' : 'status_not_granted'),
-              ),
+              if (!kIsWeb) ...[
+                const Divider(height: 20),
+                _statusRow(
+                  c.t('sms'),
+                  _sms,
+                  c.t(_sms ? 'status_granted' : 'status_not_granted'),
+                ),
+                const Divider(height: 20),
+                _statusRow(
+                  c.t('qr'),
+                  _camera,
+                  c.t(_camera ? 'status_granted' : 'status_not_granted'),
+                ),
+                const Divider(height: 20),
+                _statusRow(
+                  c.t('voice'),
+                  _mic,
+                  c.t(_mic ? 'status_granted' : 'status_not_granted'),
+                ),
+              ],
             ],
           ),
         ),
-        const SizedBox(height: 14),
-        Panel(
-          child: SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(
-              c.t('sms_watch'),
-              style: const TextStyle(
-                fontWeight: FontWeight.w600,
-                color: ink,
-                fontSize: 14.5,
+        if (!kIsWeb) ...[
+          const SizedBox(height: 14),
+          Panel(
+            child: SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(
+                c.t('sms_watch'),
+                style: const TextStyle(
+                  fontWeight: FontWeight.w600,
+                  color: ink,
+                  fontSize: 14.5,
+                ),
               ),
-            ),
-            subtitle: Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Text(
-                c.t('sms_watch_note'),
-                style: const TextStyle(color: muted, fontSize: 13, height: 1.45),
+              subtitle: Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(
+                  c.t('sms_watch_note'),
+                  style: const TextStyle(color: muted, fontSize: 13, height: 1.45),
+                ),
               ),
+              value: _watch,
+              onChanged: (value) => guarded(context, () async {
+                final enabled =
+                    await DeviceBridge.invoke<bool>('configureSmsMonitoring', {
+                      'enabled': value,
+                    }) ??
+                    false;
+                if (mounted) setState(() => _watch = enabled);
+                await _permissions();
+              }),
             ),
-            value: _watch,
-            onChanged: (value) => guarded(context, () async {
-              final enabled =
-                  await DeviceBridge.invoke<bool>('configureSmsMonitoring', {
-                    'enabled': value,
-                  }) ??
-                  false;
-              if (mounted) setState(() => _watch = enabled);
-              await _permissions();
-            }),
           ),
-        ),
+        ],
         Heading(c.t('server')),
         Panel(
           child: Column(

@@ -30,6 +30,7 @@ class Settings(BaseSettings):
         "http://127.0.0.1:8000",
         "http://localhost:3000",
     ]
+    CORS_ORIGIN_REGEX: str = r"^https://([a-z0-9-]+\.)?vercel\.app$"
     GUARDIAN_SHARE_TTL_SECONDS: int = 86400  # 24 hours
 
     # Risk Decision Thresholds (Section 3 & 13 of PLAN.md)

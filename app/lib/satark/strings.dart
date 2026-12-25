@@ -437,6 +437,16 @@ const copy = <String, List<String>>{
     'पढ़ने योग्य पाठ नहीं मिला। साफ छवि चुनें या पाठ पेस्ट करें।',
     'वाचता येणारा मजकूर नाही. स्पष्ट चित्र वापरा किंवा मजकूर पेस्ट करा.',
   ],
+  'web_ocr_note': [
+    'On-device screenshot OCR is available in the Android app. Paste the text below to inspect it on the web.',
+    'फोन पर स्क्रीनशॉट OCR Android ऐप में उपलब्ध है। वेब पर जाँच के लिए नीचे पाठ पेस्ट करें।',
+    'ऑन-डिव्हाइस स्क्रीनशॉट OCR Android अ‍ॅपमध्ये उपलब्ध आहे. वेबवर तपासण्यासाठी खाली मजकूर पेस्ट करा.',
+  ],
+  'web_sms_note': [
+    'Direct SMS inbox access is only available in the Android app. Copy and paste any SMS on the Check tab.',
+    'सीधा SMS इनबॉक्स केवल Android ऐप में उपलब्ध है। किसी भी SMS को कॉपी करके जाँच टैब में पेस्ट करें।',
+    'थेट SMS इनबॉक्स प्रवेश फक्त Android अ‍ॅपमध्ये उपलब्ध आहे. कोणताही SMS कॉपी करून तपासा टॅबमध्ये पेस्ट करा.',
+  ],
   'voice_intro': [
     'Speak or paste what the caller said. Microphone recognition does not directly record phone or WhatsApp call audio.',
     'कॉलर की बात बोलें या पेस्ट करें। माइक्रोफोन पहचान सीधे फोन या WhatsApp कॉल रिकॉर्ड नहीं करती।',
