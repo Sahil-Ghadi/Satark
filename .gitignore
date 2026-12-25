@@ -57,6 +57,10 @@ ml/data/*.zip
 !ml/data/.gitkeep
 
 # Flutter & Dart
+*.pptx
+*.cmake
+*.apk
+*.mp4
 app/.dart_tool/
 app/.flutter-plugins
 app/.flutter-plugins-dependencies

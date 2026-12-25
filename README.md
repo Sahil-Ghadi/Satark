@@ -1,4 +1,50 @@
-# Satark · सतर्क
+# Satark · सतर्क — by Team Epitome
+
+**Satark helps Hindi-, Marathi-, and English-speaking Indian smartphone users—especially seniors and first-time digital payment users—verify suspicious SMS, links, UPI QR codes, screenshots, and voice messages before falling for scams.**
+
+## Sample Data for Judges (No Login Required)
+
+No account or login is needed. Copy and paste any of these inputs directly into Satark (or use the built-in **Sample Message** button inside the app):
+
+| Feature | Sample Input to Paste | Expected Result |
+| :--- | :--- | :--- |
+| **Check Tab — Hinglish KYC Scam SMS** | `Dear Customer, aapka SBI account KYC aaj raat band ho jayega. Turant PAN update karein: http://sbi-kyc-pan-update.com` | **High Risk** — flags KYC/PAN suspension pressure, urgency, and SBI lookalike domain |
+| **Check Tab — Marathi UPI Scam SMS** | `अभिनंदन! तुम्ही ₹25,000 जिंकले आहेत. रक्कम मिळवण्यासाठी खालील लिंकवर क्लिक करून UPI PIN टाका: http://claim-prize-upi-fast.top/win` | **High Risk** — flags lottery bait, UPI PIN request, and suspicious link |
+| **UPI Check / Scan QR (Manual Paste)** | `upi://pay?pa=kyc-refund-desk@okaxis&pn=SBI%20Support&am=4999&cu=INR&tn=KYC` | Parses `kyc-refund-desk@okaxis`, `₹4999.00`, and warns that display name (`SBI Support`) is **unverified** |
+| **Ask Satark (AI Copilot)** | `Someone sent a UPI collect request for 5000 rupee refund. Is it safe?` | Explains the **UPI Collect Request Scam** (legitimate refunds never require a UPI PIN) |
+| **Check Tab — Safe Everyday Message** | `Hi, reaching home by 8 PM today. Please keep dinner ready.` | **Low Risk** — no scam signals detected (with honest note that sender identity is unverified) |
+
+## Live Demo & Links
+
+- **Live Website / Demo:** https://satark-bharat.vercel.app/
+- **Live Backend API (Render):** https://satark-bharat.onrender.com ([Health Check](https://satark-bharat.onrender.com/health) · [API Docs](https://satark-bharat.onrender.com/docs))
+- **Android APK Download (GitHub Releases):** https://github.com/Sahil-Ghadi/Satark/releases/latest/download/app-release.apk *(after publishing `v2.0.0` release)*
+- **2-Minute Demo Video:** *(add your YouTube / Loom demo video link here)*
+
+> **Note for judges testing the APK:** The APK connects to `https://satark-bharat.onrender.com` (also configurable in **Settings**). Render's free tier may take ~30 seconds to wake up on the first request.
+
+## What Is Real vs. What Is Mocked
+
+- **Real (Live & Working):**
+  - FastAPI backend deployed in production on Render (`https://satark-bharat.onrender.com`) with `scikit-learn` + `XGBoost` ML models loaded at startup.
+  - Shared multi-signal scam & phishing evidence policy combining ML classification, Indian scam heuristics (UPI/KYC/impersonation/urgency), and live bounded website inspection (redirects, HTML/TLS/WHOIS/domain signals).
+  - Strict UPI QR payload parser & preview (validates recipient VPA, currency, amount, and duplicate fields; opens external payment app only after explicit review).
+  - On-device Latin + Devanagari screenshot OCR (`google_mlkit_text_recognition`), on-device TTS (`flutter_tts`), encrypted local history (`flutter_secure_storage`), and opt-in SMS inbox review.
+  - Durable SQLite persistence (`satark.db` and `guardian_shares.db`) for scan metadata, deduplicated scam reports, domain blocklist, and 24-hour `satark://family/...` family handoffs.
+  - Gemini-powered Copilot and audio transcription when `GEMINI_API_KEY` is configured on the server (checked per request; unavailable cloud checks are disclosed honestly).
+- **Not Mocked / Explicit Limitations:**
+  - There are **no fake/mocked scan verdicts**. Development evaluation metrics are explicitly labeled as development data rather than live protection rates.
+  - Satark does **not** intercept phone calls, silently upload SMS in the background, verify official sender/UPI identity, or reverse bank transfers.
+
+## Tech Stack
+
+- **Mobile App:** Flutter (Dart), Material UI, Dio, Google ML Kit OCR (Latin + Devanagari), `mobile_scanner`, `flutter_tts`, `speech_to_text`, `flutter_secure_storage`
+- **Backend & AI/ML:** Python 3.14, FastAPI, Uvicorn, `scikit-learn`, `XGBoost`, `google-genai` (Gemini), LangGraph, BeautifulSoup4, `tldextract`, `python-whois`, SQLite
+- **Deployment:** Docker, Render (`render.yaml`), Railway (`railway.json`)
+
+---
+
+## Architecture Overview
 
 One native Android safety app in Hindi, Marathi, and English. The former Flutter prototype and Hindi-first web experience are combined in `app/`. The PWA, browser frontend, service worker, web manifest, and browser family page have been removed. The backend root returns API metadata.
 
